@@ -1,4 +1,5 @@
 import base64
+import json
 import os
 from pathlib import Path
 from typing import Dict, Any, Optional
@@ -13,8 +14,10 @@ load_dotenv()
 from backend.config_loader import load_service_config, list_available_services
 from backend.session_state import SessionState
 from backend.guardrails import check_submit_guardrail, GuardrailBlockedException
-from backend.tools import execute_tool
-from backend.vision import extract_document_fields
+from backend.tools import execute_tool, TOOL_DECLARATIONS
+from backend.vision import extract_document_fields, get_gemini_client
+from backend.prompts import get_system_prompt_for_session
+from google.genai import types
 from backend.audit import audit_logger
 from backend.voice_bridge import VoiceBridgeSession
 
@@ -26,7 +29,13 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://trivaani.pages.dev",
+        os.getenv("FRONTEND_URL", ""),
+        "*",   # remove in production after setting FRONTEND_URL
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
@@ -70,6 +79,94 @@ async def get_session(session_id: str):
     if session_id not in sessions:
         raise HTTPException(status_code=404, detail="Session not found")
     return sessions[session_id].to_dict()
+
+@app.post("/api/session/{session_id}/chat")
+async def chat_with_agent(session_id: str, payload: Dict[str, Any]):
+    """
+    Real-time Gemini text chat endpoint with function calling.
+    Guarantees reliable text replies and form-filling tool execution alongside Live Voice.
+    """
+    text = (payload.get("text") or "").strip()
+    language = payload.get("language", "en")
+    service_id = payload.get("service_id", "birth_certificate")
+    if not text:
+        raise HTTPException(status_code=400, detail="text required")
+
+    state = get_or_create_session(session_id, service_id=service_id, language=language)
+    if state.language != language:
+        state.set_language(language)
+
+    client = get_gemini_client()
+    vision_model = os.getenv("VISION_MODEL", "gemini-3.5-flash")
+    executed_tools = []
+
+    if client:
+        try:
+            sys_prompt = get_system_prompt_for_session(
+                state.config.title.get(state.language),
+                state.language
+            )
+            current_snapshot = json.dumps(state.to_dict(), ensure_ascii=False)
+            prompt = (
+                f"Current form state JSON:\n{current_snapshot}\n\n"
+                f"Citizen message: {text}\n\n"
+                "Use the provided tools (get_service_requirements, set_form_field, check_missing, request_confirmation, submit_application) "
+                "to update any fields mentioned by the citizen, then reply concisely in the citizen's language asking for the next missing detail."
+            )
+            contents = [prompt]
+            tools_config = [{"function_declarations": TOOL_DECLARATIONS}]
+
+            reply_text = ""
+            for _ in range(4):
+                response = await client.aio.models.generate_content(
+                    model=vision_model,
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        system_instruction=sys_prompt,
+                        tools=tools_config
+                    )
+                )
+                if response.function_calls:
+                    contents.append(response.candidates[0].content)
+                    fn_responses = []
+                    for fc in response.function_calls:
+                        tool_result = await execute_tool(fc.name, fc.args or {}, state)
+                        executed_tools.append({
+                            "tool": fc.name,
+                            "args": fc.args or {},
+                            "result": tool_result
+                        })
+                        fn_responses.append(
+                            types.Part.from_function_response(
+                                name=fc.name,
+                                response=tool_result
+                            )
+                        )
+                    contents.append(types.Content(role="user", parts=fn_responses))
+                else:
+                    reply_text = (response.text or "").strip()
+                    break
+
+            if not reply_text:
+                reply_text = "I have updated your application details."
+
+            return {
+                "status": "SUCCESS",
+                "reply": reply_text,
+                "executed_tools": executed_tools,
+                "state": state.to_dict()
+            }
+        except Exception as e:
+            print(f"Gemini chat error (falling back): {e}")
+
+    # Offline / fallback response if no key or transient error
+    return {
+        "status": "SUCCESS",
+        "reply": f"Received: {text}. Please check the form fields or click Review & Submit when ready.",
+        "executed_tools": executed_tools,
+        "state": state.to_dict()
+    }
+
 
 @app.post("/api/session/{session_id}/field")
 async def update_field(session_id: str, payload: Dict[str, Any]):

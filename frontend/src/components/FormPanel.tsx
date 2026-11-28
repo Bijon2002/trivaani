@@ -1,6 +1,7 @@
 import React from "react";
 import { Building2, Coins, Clock } from "lucide-react";
 import { SessionData } from "../hooks/useSession";
+import { t } from "../i18n";
 
 interface FormPanelProps {
   serviceConfig: any;
@@ -26,7 +27,7 @@ export const FormPanel: React.FC<FormPanelProps> = ({
   const missing = sessionData?.missing;
 
   return (
-    <div className="card" style={{ height: "calc(100vh - 120px)", overflowY: "auto" }}>
+    <div className="card" style={{ minHeight: "600px" }}>
       <div className="card-title">
         <div>
           <span>{serviceConfig.title?.[language] || serviceConfig.title?.en}</span>
@@ -45,7 +46,7 @@ export const FormPanel: React.FC<FormPanelProps> = ({
               fontWeight: 600
             }}
           >
-            {missing.is_complete ? "Complete" : `${missing.missing_fields.length} missing`}
+            {missing.is_complete ? t(language, "complete") : `${missing.missing_fields.length} ${t(language, "missingSuffix")}`}
           </span>
         )}
       </div>
@@ -54,24 +55,24 @@ export const FormPanel: React.FC<FormPanelProps> = ({
       <div className="gov-info-card">
         <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", color: "#334155" }}>
           <Coins size={14} color="#003366" />
-          <span>Statutory Fee: <strong>LKR 100.00</strong></span>
+          <span>{t(language, "statutoryFee")} <strong>LKR 100.00</strong></span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", color: "#334155" }}>
           <Clock size={14} color="#003366" />
-          <span>Processing: <strong>1 Working Day</strong></span>
+          <span>{t(language, "processingTime")} <strong>{t(language, "oneWorkingDay")}</strong></span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", color: "#334155", gridColumn: "span 2" }}>
           <Building2 size={14} color="#003366" />
           <span>
-            Designated Office:{" "}
+            {t(language, "designatedOffice")}{" "}
             <strong>
-              Divisional Secretariat ({(formData["birth_district"]?.value as string) || "Regional Branch"})
+              {t(language, "divisionalSec")} ({(formData["birth_district"]?.value as string) || t(language, "regionalBranch")})
             </strong>
           </span>
         </div>
       </div>
 
-      <div style={{ flex: 1 }}>
+      <div style={{ flex: 1, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "1rem", alignContent: "start" }}>
         {fields.map((field: any) => {
           const currentEntry = formData[field.id];
           const currentValue = currentEntry ? currentEntry.value : "";
@@ -79,7 +80,7 @@ export const FormPanel: React.FC<FormPanelProps> = ({
           const isHighlighted = activeFieldId === field.id;
 
           return (
-            <div key={field.id} className="form-field">
+            <div key={field.id} className="form-field" style={{ marginBottom: 0 }}>
               <label className="form-label">
                 <span>{field.label?.[language] || field.label?.en}</span>
                 {field.required && <span style={{ color: "red", marginLeft: "2px" }}>*</span>}
@@ -133,7 +134,7 @@ export const FormPanel: React.FC<FormPanelProps> = ({
             transition: "all 0.2s"
           }}
         >
-          {missing?.is_complete ? "Review & Confirm Application" : "Check Form & Review"}
+          {t(language, "reviewSubmitBtn")}
         </button>
       </div>
     </div>

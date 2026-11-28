@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { AudioRecorder } from "../audio/audioRecorder";
 import { AudioPlayer } from "../audio/audioPlayer";
+import { API_URL, WS_URL } from "../config";
 
 export interface FormFieldValue {
   value: any;
@@ -70,17 +71,23 @@ export function useSession() {
   const audioRecorderRef = useRef<AudioRecorder | null>(null);
   const audioPlayerRef = useRef<AudioPlayer | null>(null);
 
-  // Load available services and config
+  // Load available services and config, then auto-connect WebSocket
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/services")
+    fetch(`${API_URL}/api/services`)
       .then((res) => res.json())
       .then((data) => setAvailableServices(data.services || []))
       .catch((err) => console.error("Error fetching services:", err));
 
-    fetch(`http://127.0.0.1:8000/api/services/${serviceId}`)
+    fetch(`${API_URL}/api/services/${serviceId}`)
       .then((res) => res.json())
       .then((data) => setServiceConfig(data))
       .catch((err) => console.error("Error fetching service config:", err));
+
+    // Auto-connect WebSocket after a short delay so backend has time to start
+    const timer = setTimeout(() => {
+      connectWebSocket();
+    }, 800);
+    return () => clearTimeout(timer);
   }, [serviceId]);
 
   // Connect WebSocket
@@ -89,7 +96,7 @@ export function useSession() {
       wsRef.current.close();
     }
 
-    const wsUrl = `ws://127.0.0.1:8000/ws/session?session_id=${sessionId}&service_id=${serviceId}&language=${language}`;
+    const wsUrl = `${WS_URL}/ws/session?session_id=${sessionId}&service_id=${serviceId}&language=${language}`;
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
@@ -100,7 +107,13 @@ export function useSession() {
 
     ws.onclose = () => {
       setIsConnected(false);
-      console.log("WebSocket disconnected.");
+      console.log("WebSocket disconnected. Will reconnect in 3s...");
+      // Auto-reconnect after 3s unless intentionally closed
+      setTimeout(() => {
+        if (wsRef.current === ws) {
+          connectWebSocket();
+        }
+      }, 3000);
     };
 
     ws.onerror = (err) => {
@@ -190,8 +203,23 @@ export function useSession() {
       setIsRecording(false);
     } else {
       try {
-        if (!isConnected) {
+        // Connect if not already connected
+        if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
           connectWebSocket();
+          // Wait for connection (up to 3 seconds)
+          await new Promise<void>((resolve) => {
+            let attempts = 0;
+            const check = setInterval(() => {
+              attempts++;
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                clearInterval(check);
+                resolve();
+              } else if (attempts > 30) {
+                clearInterval(check);
+                resolve(); // proceed anyway (text chat still works)
+              }
+            }, 100);
+          });
         }
         audioRecorderRef.current = new AudioRecorder((base64Chunk) => {
           if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
@@ -206,21 +234,66 @@ export function useSession() {
     }
   };
 
-  const sendTextMessage = (text: string) => {
+  const sendTextMessage = async (text: string) => {
     if (!text.trim()) return;
+    const trimmed = text.trim();
     const timeStr = new Date().toLocaleTimeString();
     setConversation((prev) => [
       ...prev,
       {
         id: Math.random().toString(),
         speaker: "user",
-        text,
+        text: trimmed,
         timestamp: timeStr
       }
     ]);
 
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: "text", text }));
+    try {
+      const res = await fetch(`${API_URL}/api/session/${sessionId}/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: trimmed, language, service_id: serviceId })
+      });
+      const data = await res.json();
+      if (data.state) {
+        setSessionData(data.state);
+      }
+      if (Array.isArray(data.executed_tools)) {
+        for (const item of data.executed_tools) {
+          setActionLogs((prev) => [
+            ...prev,
+            {
+              id: Math.random().toString(),
+              tool: item.tool,
+              args: item.args,
+              result: item.result,
+              timestamp: new Date().toLocaleTimeString()
+            }
+          ]);
+          if (item.tool === "set_form_field" && item.args?.field_id) {
+            highlightField(item.args.field_id);
+          }
+          if (item.tool === "request_confirmation") {
+            setShowConfirmModal(true);
+          }
+        }
+      }
+      if (data.reply) {
+        setConversation((prev) => [
+          ...prev,
+          {
+            id: Math.random().toString(),
+            speaker: "agent",
+            text: data.reply,
+            timestamp: new Date().toLocaleTimeString()
+          }
+        ]);
+      }
+    } catch (err) {
+      console.error("Chat error:", err);
+      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+        wsRef.current.send(JSON.stringify({ type: "text", text: trimmed }));
+      }
     }
   };
 
@@ -242,7 +315,7 @@ export function useSession() {
   const updateFieldManual = async (fieldId: string, value: string) => {
     highlightField(fieldId);
     try {
-      const res = await fetch(`http://127.0.0.1:8000/api/session/${sessionId}/field`, {
+      const res = await fetch(`${API_URL}/api/session/${sessionId}/field`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ field_id: fieldId, value, source: "manual" })
@@ -258,7 +331,7 @@ export function useSession() {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: "confirm" }));
     } else {
-      fetch(`http://127.0.0.1:8000/api/session/${sessionId}/confirm`, { method: "POST" })
+      fetch(`${API_URL}/api/session/${sessionId}/confirm`, { method: "POST" })
         .then((res) => res.json())
         .then((data) => {
           if (data.state) setSessionData(data.state);
@@ -270,7 +343,7 @@ export function useSession() {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: "submit" }));
     } else {
-      fetch(`http://127.0.0.1:8000/api/session/${sessionId}/submit`, { method: "POST" })
+      fetch(`${API_URL}/api/session/${sessionId}/submit`, { method: "POST" })
         .then((res) => res.json())
         .then((data) => {
           if (data.state) setSessionData(data.state);
@@ -285,7 +358,7 @@ export function useSession() {
     formData.append("file", file);
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/api/session/${sessionId}/document`, {
+      const res = await fetch(`${API_URL}/api/session/${sessionId}/document`, {
         method: "POST",
         body: formData
       });

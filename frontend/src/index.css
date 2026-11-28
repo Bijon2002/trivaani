@@ -25,15 +25,254 @@ body {
   min-height: 100vh;
 }
 
-/* Header */
-.app-header {
-  background: linear-gradient(135deg, #002244 0%, #003366 100%);
-  color: white;
-  padding: 1rem 1.5rem;
+/* Official Sri Lanka Gov Top Utility Bar */
+.gov-topbar {
+  background: #8D153A;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.35rem 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-bottom: 3px solid #FFBE29;
+}
+
+.gov-flag-strip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.gov-flag-strip span {
+  display: inline-block;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* Header */
+.app-header {
+  background: linear-gradient(135deg, #001b36 0%, #003366 100%);
+  color: white;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-bottom: 3px solid #00534E;
+}
+
+/* 4-Step Citizen Journey Stepper */
+.journey-stepper {
+  max-width: 1400px;
+  margin: 0.85rem auto 0;
+  padding: 0 1rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.journey-step {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+
+.journey-step.active {
+  border-color: #003366;
+  background: #eef4fb;
+  color: #003366;
+}
+
+.journey-step.done {
+  border-color: #10b981;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.gov-footer {
+  max-width: 1360px;
+  margin: 0.5rem auto 1.25rem;
+  padding: 0.75rem 1.25rem;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+/* Official Sri Lanka e-Services Hero Banner */
+.gov-hero-banner {
+  background-image: linear-gradient(95deg, rgba(0, 27, 54, 0.94) 0%, rgba(0, 51, 102, 0.84) 55%, rgba(141, 21, 58, 0.65) 100%), url('/gov_banner.jpg');
+  background-size: cover;
+  background-position: center;
+  color: white;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 190, 41, 0.35);
+}
+
+.gov-hero-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.gov-a11y-btn {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: white;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gov-a11y-btn:hover {
+  background: #FFBE29;
+  color: #002244;
+}
+
+/* Official Sri Lanka Government Splash / Loading Screen */
+.sl-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at top right, #8D153A 0%, #001b36 55%, #001122 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.sl-splash-overlay.fade-out {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.sl-splash-card {
+  text-align: center;
+  color: #ffffff;
+  padding: 2rem;
+  max-width: 480px;
+  width: 90%;
+  animation: slFadeUp 0.5s ease-out;
+}
+
+.sl-crest-wrapper {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  margin: 0 auto 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sl-ring-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: #FFBE29;
+  border-right-color: #8D153A;
+  border-bottom-color: #00534E;
+  border-left-color: #EB7400;
+  animation: slSpin 1.4s linear infinite;
+}
+
+.sl-ring-inner {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 190, 41, 0.55);
+  animation: slSpinReverse 3s linear infinite;
+}
+
+.sl-crest-core {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(255, 190, 41, 0.14);
+  border: 1.5px solid rgba(255, 190, 41, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 24px rgba(255, 190, 41, 0.25);
+}
+
+.sl-splash-trilingual {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #FFBE29;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.45rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.sl-dot {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.sl-splash-title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin: 0 0 0.35rem;
+}
+
+.sl-splash-subtitle {
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  margin-bottom: 1.5rem;
+}
+
+.sl-progress-track {
+  width: 240px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.sl-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00534E 0%, #EB7400 35%, #FFBE29 70%, #8D153A 100%);
+  animation: slProgress 1.15s ease-out forwards;
+}
+
+@keyframes slSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes slSpinReverse {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes slProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+@keyframes slFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .brand-title {
@@ -87,20 +326,40 @@ body {
   font-size: 0.85rem;
 }
 
-/* Main Grid Layout */
+/* Main Grid Layout - Spacious 2-Column Workspace */
 .main-container {
-  max-width: 1400px;
-  margin: 1.5rem auto;
-  padding: 0 1rem;
+  max-width: 1360px;
+  margin: 1.25rem auto;
+  padding: 0 1.25rem;
   display: grid;
-  grid-template-columns: 1fr 1.15fr 0.85fr;
+  grid-template-columns: 420px 1fr;
   gap: 1.5rem;
+  align-items: start;
 }
 
 @media (max-width: 1024px) {
   .main-container {
     grid-template-columns: 1fr;
   }
+}
+
+.journey-step {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.journey-step:hover {
+  border-color: #003366;
 }
 
 /* Card Styling */

@@ -58,11 +58,23 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({ isOpen, onAccept, la
 
   return (
     <div className="modal-overlay">
-      <div className="modal-content">
-        <h2 style={{ fontSize: "1.3rem", color: "#003366", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          <ShieldCheck size={24} color="#003366" />
-          <span>{currentText.title}</span>
-        </h2>
+      <div className="modal-content" style={{ maxWidth: "600px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1rem" }}>
+          <img
+            src="/citizen_portal_hero.jpg"
+            alt="Sri Lanka Citizen Digital Voice Portal"
+            style={{ width: "92px", height: "92px", borderRadius: "12px", objectFit: "cover", border: "1px solid #e2e8f0" }}
+          />
+          <div>
+            <h2 style={{ fontSize: "1.25rem", color: "#003366", marginBottom: "0.25rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <ShieldCheck size={22} color="#003366" />
+              <span>{currentText.title}</span>
+            </h2>
+            <span style={{ fontSize: "0.78rem", color: "#8D153A", fontWeight: 600 }}>
+              gov.lk Digital Citizen Portal · Sri Lanka
+            </span>
+          </div>
+        </div>
         <p style={{ color: "#4a5568", marginBottom: "0.75rem", fontSize: "0.95rem", lineHeight: "1.5" }}>
           {currentText.p1}
         </p>

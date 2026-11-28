@@ -67,120 +67,168 @@ class VoiceBridgeSession:
             tools=gemini_tools
         )
 
-        async with client.aio.live.connect(model=self.live_model, config=live_config) as session:
-            # Task to receive messages from Gemini and relay to browser
-            async def gemini_to_browser():
-                try:
-                    async for response in session.receive():
-                        server_content = response.server_content
-                        if server_content is not None:
-                            model_turn = server_content.model_turn
-                            if model_turn is not None:
-                                for part in model_turn.parts:
-                                    if part.inline_data:
-                                        # Audio chunk (PCM 24kHz)
-                                        audio_b64 = base64.b64encode(part.inline_data.data).decode("utf-8")
-                                        await self.ws.send_json({
-                                            "type": "audio",
-                                            "data": audio_b64
-                                        })
-                                    elif part.text:
-                                        await self.ws.send_json({
-                                            "type": "transcript",
-                                            "speaker": "agent",
-                                            "text": part.text
-                                        })
+        while self.is_connected:
+            try:
+                async with client.aio.live.connect(model=self.live_model, config=live_config) as session:
+                    # Trigger initial greeting in the selected language on first connect
+                    if not getattr(self, "_greeted", False):
+                        self._greeted = True
+                        try:
+                            service_title = self.state.config.title.get(self.state.language)
+                            await session.send(
+                                input=f"Greet the citizen warmly in language '{self.state.language}' and ask for the first required detail for {service_title}.",
+                                end_of_turn=True
+                            )
+                        except Exception as greet_err:
+                            print(f"Initial greeting prompt notice: {greet_err}")
 
-                        # Handle Tool Calls requested by Gemini Live
-                        tool_call = response.tool_call
-                        if tool_call is not None:
-                            function_calls = tool_call.function_calls
-                            responses = []
-                            for fc in function_calls:
-                                tool_result = await execute_tool(fc.name, fc.args or {}, self.state)
-                                responses.append(
-                                    types.FunctionResponse(
-                                        name=fc.name,
-                                        id=fc.id,
-                                        response=tool_result
+                    live_active = True
+
+                    # Task to receive messages from Gemini and relay to browser
+                    async def gemini_to_browser():
+                        nonlocal live_active
+                        try:
+                            while self.is_connected and live_active:
+                                async for response in session.receive():
+                                    server_content = response.server_content
+                                    if server_content is not None:
+                                        model_turn = server_content.model_turn
+                                        if model_turn is not None:
+                                            for part in model_turn.parts:
+                                                if getattr(part, "thought", False):
+                                                    continue
+                                                if part.inline_data:
+                                                    # Audio chunk (PCM 24kHz)
+                                                    audio_b64 = base64.b64encode(part.inline_data.data).decode("utf-8")
+                                                    await self.ws.send_json({
+                                                        "type": "audio",
+                                                        "data": audio_b64
+                                                    })
+                                                elif part.text:
+                                                    await self.ws.send_json({
+                                                        "type": "transcript",
+                                                        "speaker": "agent",
+                                                        "text": part.text
+                                                    })
+
+                                    # Handle Tool Calls requested by Gemini Live
+                                    tool_call = response.tool_call
+                                    if tool_call is not None:
+                                        function_calls = tool_call.function_calls
+                                        responses = []
+                                        for fc in function_calls:
+                                            tool_result = await execute_tool(fc.name, fc.args or {}, self.state)
+                                            responses.append(
+                                                types.FunctionResponse(
+                                                    name=fc.name,
+                                                    id=fc.id,
+                                                    response=tool_result
+                                                )
+                                            )
+                                            # Notify UI immediately of state mutations
+                                            await self.ws.send_json({
+                                                "type": "tool_executed",
+                                                "tool": fc.name,
+                                                "args": fc.args,
+                                                "result": tool_result,
+                                                "state": self.state.to_dict()
+                                            })
+
+                                        await session.send(
+                                            input=types.LiveClientToolResponse(function_responses=responses)
+                                        )
+                                await asyncio.sleep(0.05)
+                        except Exception as ex:
+                            print(f"Gemini Live stream notice: {ex}")
+                        finally:
+                            live_active = False
+
+                    # Task to receive audio and commands from browser and relay to Gemini
+                    async def browser_to_gemini():
+                        nonlocal live_active
+                        try:
+                            while self.is_connected and live_active:
+                                msg_str = await self.ws.receive_text()
+                                msg = json.loads(msg_str)
+                                msg_type = msg.get("type")
+
+                                if msg_type == "audio":
+                                    audio_bytes = base64.b64decode(msg["data"])
+                                    await session.send(
+                                        input=types.LiveClientRealtimeInput(
+                                            media_chunks=[
+                                                types.Blob(data=audio_bytes, mime_type="audio/pcm;rate=16000")
+                                            ]
+                                        )
                                     )
-                                )
-                                # Notify UI immediately of state mutations
-                                await self.ws.send_json({
-                                    "type": "tool_executed",
-                                    "tool": fc.name,
-                                    "args": fc.args,
-                                    "result": tool_result,
-                                    "state": self.state.to_dict()
-                                })
 
-                            await session.send(
-                                input=types.LiveClientToolResponse(function_responses=responses)
-                            )
-                except Exception as ex:
-                    print(f"Error in gemini_to_browser: {ex}")
+                                elif msg_type == "text":
+                                    text_input = msg.get("text", "")
+                                    await session.send(input=text_input, end_of_turn=True)
 
-            # Task to receive audio and commands from browser and relay to Gemini
-            async def browser_to_gemini():
+                                elif msg_type == "switch_language":
+                                    new_lang = msg.get("language", "en")
+                                    self.state.set_language(new_lang)
+                                    await self.ws.send_json({
+                                        "type": "language_switched",
+                                        "language": new_lang,
+                                        "state": self.state.to_dict()
+                                    })
+
+                                elif msg_type == "confirm":
+                                    self.state.user_confirm()
+                                    await audit_logger.log_event(self.state.session_id, "CONFIRMED", "citizen", {})
+                                    await self.ws.send_json({
+                                        "type": "confirmed",
+                                        "state": self.state.to_dict()
+                                    })
+
+                                elif msg_type == "submit":
+                                    res = await execute_tool("submit_application", {}, self.state)
+                                    await self.ws.send_json({
+                                        "type": "submit_result",
+                                        "result": res,
+                                        "state": self.state.to_dict()
+                                    })
+
+                        except WebSocketDisconnect:
+                            self.is_connected = False
+                        except Exception as ex:
+                            print(f"Error in browser_to_gemini: {ex}")
+                        finally:
+                            live_active = False
+
+                    g2b = asyncio.create_task(gemini_to_browser())
+                    b2g = asyncio.create_task(browser_to_gemini())
+                    done, pending = await asyncio.wait([g2b, b2g], return_when=asyncio.FIRST_COMPLETED)
+                    for p in pending:
+                        p.cancel()
+            except Exception as conn_err:
+                print(f"Live connect notice: {conn_err}")
+                if not self.is_connected:
+                    break
+
+            # If browser is still connected after Gemini Live idle timeout, wait for next browser activity before reconnecting
+            if self.is_connected:
                 try:
-                    while True:
-                        msg_str = await self.ws.receive_text()
-                        msg = json.loads(msg_str)
-                        msg_type = msg.get("type")
-
-                        if msg_type == "audio":
-                            audio_bytes = base64.b64decode(msg["data"])
-                            await session.send(
-                                realtime_input=types.LiveSendRealtimeInputParameters(
-                                    media_chunks=[
-                                        types.Blob(data=audio_bytes, mime_type="audio/pcm;rate=16000")
-                                    ]
-                                )
-                            )
-
-                        elif msg_type == "text":
-                            # Citizen sent typed text or manual edit
-                            text_input = msg.get("text", "")
-                            await session.send(input=text_input, end_of_turn=True)
-
-                        elif msg_type == "switch_language":
-                            new_lang = msg.get("language", "en")
-                            self.state.set_language(new_lang)
-                            await self.ws.send_json({
-                                "type": "language_switched",
-                                "language": new_lang,
-                                "state": self.state.to_dict()
-                            })
-
-                        elif msg_type == "confirm":
-                            # Explicit UI confirmation
-                            self.state.user_confirm()
-                            await audit_logger.log_event(self.state.session_id, "CONFIRMED", "citizen", {})
-                            await self.ws.send_json({
-                                "type": "confirmed",
-                                "state": self.state.to_dict()
-                            })
-
-                        elif msg_type == "submit":
-                            # Trigger guarded submission
-                            res = await execute_tool("submit_application", {}, self.state)
-                            await self.ws.send_json({
-                                "type": "submit_result",
-                                "result": res,
-                                "state": self.state.to_dict()
-                            })
-
+                    msg_str = await self.ws.receive_text()
+                    msg = json.loads(msg_str)
+                    mtype = msg.get("type")
+                    if mtype == "switch_language":
+                        new_lang = msg.get("language", "en")
+                        self.state.set_language(new_lang)
+                        await self.ws.send_json({"type": "language_switched", "language": new_lang, "state": self.state.to_dict()})
+                    elif mtype == "confirm":
+                        self.state.user_confirm()
+                        await self.ws.send_json({"type": "confirmed", "state": self.state.to_dict()})
+                    elif mtype == "submit":
+                        res = await execute_tool("submit_application", {}, self.state)
+                        await self.ws.send_json({"type": "submit_result", "result": res, "state": self.state.to_dict()})
                 except WebSocketDisconnect:
                     self.is_connected = False
-                except Exception as ex:
-                    print(f"Error in browser_to_gemini: {ex}")
-
-            # Run both loops concurrently
-            g2b = asyncio.create_task(gemini_to_browser())
-            b2g = asyncio.create_task(browser_to_gemini())
-            done, pending = await asyncio.wait([g2b, b2g], return_when=asyncio.FIRST_COMPLETED)
-            for p in pending:
-                p.cancel()
+                    break
+                except Exception:
+                    break
 
     async def _run_simulated_mode(self) -> None:
         """

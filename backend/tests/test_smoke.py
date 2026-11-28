@@ -3,12 +3,13 @@ import json
 from starlette.testclient import TestClient
 from backend.main import app
 
-def test_walking_skeleton_smoke_flow():
+def test_walking_skeleton_smoke_flow(monkeypatch):
     """
     Phase 1 Smoke Test:
     Spoken sentence fills field in UI state, audio/text reply returns,
     and end-to-end demo path completes without crashing.
     """
+    monkeypatch.setenv("GEMINI_API_KEY", "fake_test_key")
     client = TestClient(app)
     
     with client.websocket_connect("/ws/session?service_id=birth_certificate&language=si") as websocket:

@@ -1,19 +1,21 @@
 import React from "react";
 import { Activity } from "lucide-react";
 import { ActionLogItem } from "../hooks/useSession";
+import { t } from "../i18n";
 
 interface ActionLogProps {
   logs: ActionLogItem[];
   sessionId: string;
+  language: string;
 }
 
-export const ActionLog: React.FC<ActionLogProps> = ({ logs, sessionId }) => {
+export const ActionLog: React.FC<ActionLogProps> = ({ logs, sessionId, language }) => {
   return (
     <div className="card" style={{ flex: 1, minHeight: "260px" }}>
       <div className="card-title">
         <span style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <Activity size={18} color="var(--primary)" />
-          <span>Agent Action Log</span>
+          <span>{t(language, "actionLogTitle")}</span>
         </span>
         <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
           Session: {sessionId.substring(0, 10)}...
@@ -23,7 +25,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({ logs, sessionId }) => {
       <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
         {logs.length === 0 ? (
           <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", textAlign: "center", margin: "auto" }}>
-            Tool actions and audit events will display here in real time.
+            {t(language, "actionLogEmpty")}
           </div>
         ) : (
           logs.map((log) => (

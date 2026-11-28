@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Mic, Square, Send, Volume2 } from "lucide-react";
 import { ChatMessage } from "../hooks/useSession";
+import { t } from "../i18n";
 
 interface VoicePanelProps {
   conversation: ChatMessage[];
@@ -18,6 +19,7 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
   language
 }) => {
   const [inputText, setInputText] = useState("");
+  const [showQuickPrompts, setShowQuickPrompts] = useState(false);
 
   const handleSpeakText = (text: string) => {
     if ("speechSynthesis" in window) {
@@ -64,14 +66,14 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
   ];
 
   return (
-    <div className="card" style={{ height: "calc(100vh - 120px)" }}>
+    <div className="card" style={{ minHeight: "600px", maxHeight: "calc(100vh - 175px)" }}>
       <div className="card-title">
-        <span style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+        <span style={{ display: "flex", alignItems: "center", gap: "0.5rem", whiteSpace: "nowrap" }}>
           <Mic size={18} color="var(--primary)" />
-          <span>Voice Assistant</span>
+          <span>{t(language, "voiceTitle")}</span>
         </span>
-        <span style={{ fontSize: "0.8rem", color: isRecording ? "var(--danger)" : "var(--text-muted)" }}>
-          {isRecording ? "Listening..." : "Tap mic to speak"}
+        <span style={{ fontSize: "0.8rem", color: isRecording ? "var(--danger)" : "var(--text-muted)", whiteSpace: "nowrap" }}>
+          {isRecording ? t(language, "listening") : t(language, "tapMic")}
         </span>
       </div>
 
@@ -94,7 +96,7 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
           </div>
         )}
         <p style={{ marginTop: "0.5rem", fontSize: "0.85rem", color: isRecording ? "var(--danger)" : "var(--text-muted)", fontWeight: isRecording ? 600 : 400 }}>
-          {isRecording ? "Listening to your voice..." : "Click mic to speak"}
+          {isRecording ? t(language, "listening") : t(language, "clickMic")}
         </p>
       </div>
 
@@ -102,7 +104,7 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
       <div className="chat-box">
         {conversation.length === 0 ? (
           <div style={{ textAlign: "center", color: "var(--text-muted)", fontSize: "0.85rem", margin: "auto" }}>
-            Start speaking to begin your application.
+            {t(language, "startSpeaking")}
           </div>
         ) : (
           conversation.map((msg) => (
@@ -125,30 +127,44 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
         )}
       </div>
 
-      {/* Quick Demo Sentence Pills */}
-      <div style={{ marginBottom: "0.75rem" }}>
-        <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "0.3rem" }}>
-          Demo quick sentences:
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem" }}>
-          {sampleUtterances.map((sample, idx) => (
-            <button
-              key={idx}
-              onClick={() => onSendText(sample)}
-              style={{
-                fontSize: "0.75rem",
-                padding: "0.25rem 0.5rem",
-                background: "#f1f5f9",
-                border: "1px solid #cbd5e1",
-                borderRadius: "4px",
-                cursor: "pointer",
-                textAlign: "left"
-              }}
-            >
-              {sample}
-            </button>
-          ))}
-        </div>
+      {/* Optional Quick Prompts Toggle (hidden by default for clean citizen UI) */}
+      <div style={{ marginBottom: "0.5rem" }}>
+        <button
+          type="button"
+          onClick={() => setShowQuickPrompts(!showQuickPrompts)}
+          style={{
+            background: "none",
+            border: "none",
+            color: "var(--text-muted)",
+            fontSize: "0.72rem",
+            cursor: "pointer",
+            textDecoration: "underline",
+            padding: 0
+          }}
+        >
+          {showQuickPrompts ? `▾ ${t(language, "demoQuick")}` : `▸ ${t(language, "demoQuick")}`}
+        </button>
+        {showQuickPrompts && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", marginTop: "0.35rem" }}>
+            {sampleUtterances.map((sample, idx) => (
+              <button
+                key={idx}
+                onClick={() => onSendText(sample)}
+                style={{
+                  fontSize: "0.75rem",
+                  padding: "0.25rem 0.5rem",
+                  background: "#f1f5f9",
+                  border: "1px solid #cbd5e1",
+                  borderRadius: "4px",
+                  cursor: "pointer",
+                  textAlign: "left"
+                }}
+              >
+                {sample}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Text fallback input */}
@@ -156,7 +172,7 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
         <input
           type="text"
           className="form-input"
-          placeholder="Type fallback message..."
+          placeholder={t(language, "typeFallback")}
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
         />
@@ -176,7 +192,7 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
           }}
         >
           <Send size={15} />
-          <span>Send</span>
+          <span>{t(language, "send")}</span>
         </button>
       </form>
     </div>

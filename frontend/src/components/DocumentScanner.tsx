@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Camera, FileCheck2, Upload, Sparkles } from "lucide-react";
 import { SessionData } from "../hooks/useSession";
+import { t } from "../i18n";
 
 interface DocumentScannerProps {
   serviceConfig: any;
@@ -69,10 +70,10 @@ export const DocumentScanner: React.FC<DocumentScannerProps> = ({
       <div className="card-title">
         <span style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <Camera size={18} color="var(--primary)" />
-          <span>Supporting Documents</span>
+          <span>{t(language, "docsTitle")}</span>
         </span>
         <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-          Gemini Vision OCR
+          {t(language, "visionOcr")}
         </span>
       </div>
 
@@ -98,7 +99,7 @@ export const DocumentScanner: React.FC<DocumentScannerProps> = ({
                   {doc.mandatory && <span style={{ color: "red", marginLeft: "2px" }}>*</span>}
                 </div>
                 <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                  {isUploaded ? "Verified with Vision" : (doc.description?.[language] || doc.description?.en)}
+                  {isUploaded ? t(language, "verifiedVision") : (doc.description?.[language] || doc.description?.en)}
                 </div>
               </div>
 
@@ -116,7 +117,7 @@ export const DocumentScanner: React.FC<DocumentScannerProps> = ({
                 }}
               >
                 {isUploaded && <FileCheck2 size={12} />}
-                <span>{isUploaded ? "Uploaded" : "Pending"}</span>
+                <span>{isUploaded ? t(language, "uploaded") : t(language, "pending")}</span>
               </span>
             </div>
           );
@@ -166,7 +167,7 @@ export const DocumentScanner: React.FC<DocumentScannerProps> = ({
             }}
           >
             <Upload size={14} />
-            <span>{isScanning ? "Scanning..." : "Upload Photo"}</span>
+            <span>{isScanning ? t(language, "scanning") : t(language, "uploadPhoto")}</span>
           </button>
 
           <button
@@ -187,7 +188,7 @@ export const DocumentScanner: React.FC<DocumentScannerProps> = ({
             title="Scan synthetic NIC test sample"
           >
             <Sparkles size={13} />
-            <span>Demo Sample</span>
+            <span>{t(language, "demoSample")}</span>
           </button>
         </div>
 
@@ -196,10 +197,10 @@ export const DocumentScanner: React.FC<DocumentScannerProps> = ({
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.4rem" }}>
               <span style={{ fontWeight: 700, color: "#166534", display: "flex", alignItems: "center", gap: "0.3rem" }}>
                 <FileCheck2 size={14} color="#166534" />
-                <span>Gemini Vision OCR Verified</span>
+                <span>{t(language, "ocrVerified")}</span>
               </span>
               <span style={{ background: "#dcfce7", color: "#15803d", padding: "0.15rem 0.4rem", borderRadius: "4px", fontSize: "0.7rem", fontWeight: 700 }}>
-                {Math.round((lastScanResult.confidence || 0.98) * 100)}% Confidence
+                {Math.round((lastScanResult.confidence || 0.98) * 100)}% {t(language, "confidence")}
               </span>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
