@@ -38,6 +38,9 @@ class ServiceConfig(BaseModel):
     title: LocalizedString
     department: LocalizedString
     description: LocalizedString
+    statutory_fee: Optional[str] = None
+    processing_time: Optional[str] = None
+    office: Optional[str] = None
     supported_languages: List[str] = Field(default_factory=lambda: ["si", "ta", "en"])
     required_documents: List[RequiredDocument] = Field(default_factory=list)
     fields: List[FormField] = Field(default_factory=list)

@@ -11,13 +11,13 @@ Date	What
 21 Dec	Finalists announced (8 to 10 teams)
 3 Jan 2027	Finalists present at DevFest main conference
 
-Team
+Team (CodeMode · SLIIT Northern Uni, Jaffna)
 Name	Role	Languages
-Bijon	Lead: voice bridge, tools, guardrails	Sinhala, English
-(Teammate 2)	Frontend: audio, form UI, confirm modal	Tamil, English
-(Teammate 3)	Data and vision: configs, extraction, eval	Sinhala, Tamil, English
-(optional 4th)		
-[ ] All members registered on the dashboard before 5 Dec
+Bijosilin Marisilin (Bijon)	Lead: voice bridge, tools, guardrails	Tamil, English, Sinhala
+Sabeesan Gnanavel	Full-Stack & Portal UI, accessibility, deployment	Tamil, English
+Abishanan Pathmarajah	Vision OCR, service configs, multilingual eval	Tamil, English
+Puvanenthira Mathushan	Backend, MongoDB audit, QA & testing	Tamil, English
+[x] All members registered on the dashboard before 5 Dec (4 of 4 members)
 [x] At least one Sinhala speaker and one Tamil speaker checked the labels and test sentences
 
 A. Official requirements (pass or fail)
@@ -179,3 +179,4 @@ Date	Change	Criterion supported
 2026-11-28	Add import json fix in main.py; fix CORS to include Cloudflare Pages URL; add WebSocket auto-connect on page load with 3s reconnect; add mic wait-for-connection logic	Prototype (15%) / Technical depth (25%)
 2026-11-28	Replace all hardcoded localhost:8000 URLs with dynamic API_URL/WS_URL from frontend/src/config.ts (reads VITE_API_URL/VITE_WS_URL env vars at build time)	Prototype (15%)
 2026-11-28	Add render.yaml, Procfile, requirements.txt for Render.com backend deployment; add wrangler.toml and public/_redirects for Cloudflare Pages SPA routing; update .env.example	Prototype (15%) / Presentation (10%)
+2026-11-29	Add Sri Lanka eservices.gov.lk style ServicePortal homepage, 4 new Sri Lankan gov services (Marriage Certificate, Passport, Driving Licence, Grama Niladhari), Status Tracker (/api/track) & Fee Calculator; 21/21 tests passing	Impact (25%) / Innovation (20%) / Presentation (10%)

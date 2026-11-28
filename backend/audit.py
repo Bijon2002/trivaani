@@ -77,6 +77,11 @@ class AuditLogger:
                 return str(result.inserted_id)
             except Exception as e:
                 print(f"MongoDB log_event error (falling back to SQLite): {e}")
+                try:
+                    from backend.db import mark_mongo_unavailable
+                    mark_mongo_unavailable()
+                except Exception:
+                    pass
 
         # SQLite fallback
         await self._sqlite_init()
@@ -100,6 +105,11 @@ class AuditLogger:
                 return events
             except Exception as e:
                 print(f"MongoDB get_session_events error (falling back): {e}")
+                try:
+                    from backend.db import mark_mongo_unavailable
+                    mark_mongo_unavailable()
+                except Exception:
+                    pass
 
         # SQLite fallback
         await self._sqlite_init()

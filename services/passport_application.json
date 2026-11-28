@@ -1,0 +1,269 @@
+{
+  "service_id": "passport_application",
+  "title": {
+    "en": "Passport Application (New / Renewal)",
+    "si": "විදේශ ගමන් බලපත්‍ර අයදුම්පත (නව / අලුත් කිරීම)",
+    "ta": "கடவுச்சீட்டு விண்ணப்பம் (புதிய / புதுப்பித்தல்)"
+  },
+  "department": {
+    "en": "Department of Immigration and Emigration, Sri Lanka",
+    "si": "ශ්‍රී ලංකා ආගමන හා විගමන දෙපාර්තමේන්තුව",
+    "ta": "இலங்கை குடிவரவு, குடியகல்வு திணைக்களம்"
+  },
+  "description": {
+    "en": "Apply for a new Sri Lankan passport or renew an expiring one. Normal fee: LKR 3,500 | Urgent: LKR 15,000.",
+    "si": "නව ශ්‍රී ලංකා විදේශ ගමන් බලපත්‍රයක් ලබාගන්නේ හෝ කල්ඉකුත් වන්නාවූ එකක් අලුත් කරන්නේ. සාමාන්‍ය: රු. 3,500 | ප්‍රමාද රහිත: රු. 15,000.",
+    "ta": "புதிய இலங்கை கடவுச்சீட்டு அல்லது காலாவதியாகும் ஒன்றை புதுப்பிக்கவும். சாதாரண: ரூ. 3,500 | அவசரம்: ரூ. 15,000."
+  },
+  "statutory_fee": "LKR 3,500 (Normal) / LKR 15,000 (Urgent)",
+  "processing_time": "3-5 Working Days (Normal) / 1 Day (Urgent)",
+  "office": "Department of Immigration and Emigration, Colombo or District Office",
+  "supported_languages": ["si", "ta", "en"],
+  "required_documents": [
+    {
+      "doc_type": "applicant_nic",
+      "mandatory": true,
+      "title": {
+        "en": "National Identity Card (NIC)",
+        "si": "ජාතික හැඳුනුම්පත",
+        "ta": "தேசிய அடையாள அட்டை"
+      },
+      "description": {
+        "en": "Valid Sri Lankan NIC, front and back.",
+        "si": "වලංගු ශ්‍රී ලංකා ජාතික හැඳුනුම්පත, ඉදිරිපස හා පසුපස.",
+        "ta": "செல்லுபடியாகும் இலங்கை தேசிய அடையாள அட்டை, முன் மற்றும் பின்."
+      },
+      "extractable_fields": ["applicant_nic", "applicant_full_name", "date_of_birth"]
+    },
+    {
+      "doc_type": "birth_certificate",
+      "mandatory": true,
+      "title": {
+        "en": "Birth Certificate",
+        "si": "උප්පැන්න සහතිකය",
+        "ta": "பிறப்புச் சான்றிதழ்"
+      },
+      "description": {
+        "en": "Certified copy of birth certificate.",
+        "si": "සහතික කළ උප්පැන්න සහතික පිටපතක්.",
+        "ta": "சான்றளிக்கப்பட்ட பிறப்புச் சான்றிதழ் பிரதி."
+      },
+      "extractable_fields": ["applicant_full_name", "date_of_birth", "place_of_birth", "mother_full_name", "father_full_name"]
+    },
+    {
+      "doc_type": "old_passport",
+      "mandatory": false,
+      "title": {
+        "en": "Previous Passport (Renewal Only)",
+        "si": "පෙර ගමන් බලපත්‍රය (අලුත් කිරීම සඳහා)",
+        "ta": "முந்தைய கடவுச்சீட்டு (புதுப்பித்தலுக்கு மட்டும்)"
+      },
+      "description": {
+        "en": "Only needed if renewing an existing passport.",
+        "si": "පවතින ගමන් බලපත්‍රයක් අලුත් කරන්නේ නම් පමණක්.",
+        "ta": "ஏற்கனவே உள்ள கடவுச்சீட்டை புதுப்பிக்கும் போது மட்டுமே."
+      },
+      "extractable_fields": ["old_passport_number", "old_passport_expiry"]
+    }
+  ],
+  "fields": [
+    {
+      "id": "application_type",
+      "type": "select",
+      "required": true,
+      "options": ["New Passport", "Renewal", "Emergency (Lost/Damaged)"],
+      "label": {
+        "en": "Application Type",
+        "si": "අයදුම්පත් වර්ගය",
+        "ta": "விண்ணப்ப வகை"
+      },
+      "hint": {
+        "en": "Select whether applying for a new passport or renewal.",
+        "si": "නව ගමන් බලපත්‍රයක් හෝ අලුත් කිරීමක් ද?",
+        "ta": "புதிய கடவுச்சீட்டு அல்லது புதுப்பித்தல் தேர்ந்தெடுக்கவும்."
+      }
+    },
+    {
+      "id": "processing_type",
+      "type": "select",
+      "required": true,
+      "options": ["Normal (3-5 days)", "Urgent (1 day)"],
+      "label": {
+        "en": "Processing Speed",
+        "si": "සැකසීමේ වේගය",
+        "ta": "செயலாக்க வேகம்"
+      },
+      "hint": {
+        "en": "Normal: LKR 3,500. Urgent: LKR 15,000.",
+        "si": "සාමාන්‍ය: රු. 3,500. ප්‍රමාද රහිත: රු. 15,000.",
+        "ta": "சாதாரண: ரூ. 3,500. அவசரம்: ரூ. 15,000."
+      }
+    },
+    {
+      "id": "applicant_full_name",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Full Name (as in NIC)",
+        "si": "සම්පූර්ණ නම (හැඳුනුම්පතෙහි ඇති පරිදි)",
+        "ta": "முழுப் பெயர் (NIC-ல் உள்ளது போல)"
+      },
+      "hint": {
+        "en": "Name exactly as it appears on your NIC.",
+        "si": "හැඳුනුම්පතෙහි ඇති නම් ඒ ලෙසම.",
+        "ta": "அடையாள அட்டையில் உள்ளது போல."
+      }
+    },
+    {
+      "id": "date_of_birth",
+      "type": "date",
+      "required": true,
+      "label": {
+        "en": "Date of Birth",
+        "si": "උපන් දිනය",
+        "ta": "பிறந்த திகதி"
+      },
+      "hint": {
+        "en": "Format: YYYY-MM-DD",
+        "si": "ආකෘතිය: වසර-මාසය-දිනය",
+        "ta": "வடிவம்: வருடம்-மாதம்-திகதி"
+      }
+    },
+    {
+      "id": "place_of_birth",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Place of Birth",
+        "si": "උපන් ස්ථානය",
+        "ta": "பிறந்த இடம்"
+      },
+      "hint": {
+        "en": "Town or hospital of birth.",
+        "si": "උපත සිදුවූ ස්ථානය.",
+        "ta": "பிறந்த நகரம் அல்லது மருத்துவமனை."
+      }
+    },
+    {
+      "id": "applicant_nic",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "NIC Number",
+        "si": "ජාතික හැඳුනුම්පත් අංකය",
+        "ta": "தேசிய அடையாள அட்டை இலக்கம்"
+      },
+      "hint": {
+        "en": "10-character (old) or 12-digit (new) NIC.",
+        "si": "ඉලක්කම් 9 + V/X හෝ නව ඉලක්කම් 12.",
+        "ta": "பழைய 9 இலக்கம் + V/X அல்லது புதிய 12 இலக்கம்."
+      }
+    },
+    {
+      "id": "civil_status",
+      "type": "select",
+      "required": true,
+      "options": ["Single","Married","Divorced","Widowed"],
+      "label": {
+        "en": "Civil Status",
+        "si": "සිවිල් තත්ත්වය",
+        "ta": "சிவில் நிலை"
+      },
+      "hint": {
+        "en": "Your current marital status.",
+        "si": "ඔබගේ වත්මන් විවාහ තත්ත්වය.",
+        "ta": "உங்கள் தற்போதைய திருமண நிலை."
+      }
+    },
+    {
+      "id": "profession",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Profession / Occupation",
+        "si": "රැකියාව / ශිල්පය",
+        "ta": "தொழில் / பணி"
+      },
+      "hint": {
+        "en": "Your current occupation.",
+        "si": "ඔබගේ වත්මන් රැකියාව.",
+        "ta": "உங்கள் தற்போதைய தொழில்."
+      }
+    },
+    {
+      "id": "mother_full_name",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Mother's Full Name",
+        "si": "මවගේ සම්පූර්ණ නම",
+        "ta": "தாயின் முழுப் பெயர்"
+      },
+      "hint": {
+        "en": "Mother's full name.",
+        "si": "මවගේ සම්පූර්ණ නම.",
+        "ta": "தாயின் முழுப் பெயர்."
+      }
+    },
+    {
+      "id": "father_full_name",
+      "type": "text",
+      "required": false,
+      "label": {
+        "en": "Father's Full Name",
+        "si": "පියාගේ සම්පූර්ණ නම",
+        "ta": "தந்தையின் முழுப் பெயர்"
+      },
+      "hint": {
+        "en": "Father's full name.",
+        "si": "පියාගේ සම්පූර්ණ නම.",
+        "ta": "தந்தையின் முழுப் பெயர்."
+      }
+    },
+    {
+      "id": "permanent_address",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Permanent Address",
+        "si": "ස්ථිර ලිපිනය",
+        "ta": "நிரந்தர முகவரி"
+      },
+      "hint": {
+        "en": "Full permanent home address.",
+        "si": "සම්පූර්ண ස්ථිර ලිපිනය.",
+        "ta": "முழு நிரந்தர முகவரி."
+      }
+    },
+    {
+      "id": "applicant_phone",
+      "type": "tel",
+      "required": true,
+      "label": {
+        "en": "Contact Phone Number",
+        "si": "සම්බන්ධ කර ගත හැකි දුරකථන අංකය",
+        "ta": "தொடர்பு தொலைபேசி எண்"
+      },
+      "hint": {
+        "en": "Mobile number (e.g. 0771234567).",
+        "si": "ජංගම දුරකථන අංකය.",
+        "ta": "கைபேசி எண்."
+      }
+    },
+    {
+      "id": "emergency_contact",
+      "type": "text",
+      "required": false,
+      "label": {
+        "en": "Emergency Contact Name & Phone",
+        "si": "හදිසි සම්බන්ධ ව්‍යාකූලය",
+        "ta": "அவசர தொடர்பு பெயர் மற்றும் தொலைபேசி"
+      },
+      "hint": {
+        "en": "Name and phone of an emergency contact.",
+        "si": "හදිසියකදී සම්බන්ධ කළ හැකි නාමය සහ දුරකථනය.",
+        "ta": "அவசரகால தொடர்புடைய பெயர் மற்றும் தொலைபேசி."
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Camera, FileCheck2, Upload, Sparkles } from "lucide-react";
 import { SessionData } from "../hooks/useSession";
 import { t } from "../i18n";
@@ -16,12 +16,17 @@ export const DocumentScanner: React.FC<DocumentScannerProps> = ({
   language,
   onUploadDocument
 }) => {
-  const [selectedDocType, setSelectedDocType] = useState<string>("applicant_nic");
+  const docs = serviceConfig?.required_documents || [];
+  const [selectedDocType, setSelectedDocType] = useState<string>(docs[0]?.doc_type || "applicant_nic");
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [lastScanResult, setLastScanResult] = useState<any>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const docs = serviceConfig?.required_documents || [];
+  useEffect(() => {
+    setSelectedDocType(docs[0]?.doc_type || "applicant_nic");
+    setLastScanResult(null);
+  }, [serviceConfig?.service_id]);
+
   const uploaded = sessionData?.uploaded_documents || [];
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {

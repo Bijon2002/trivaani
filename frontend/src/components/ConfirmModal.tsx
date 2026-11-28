@@ -63,7 +63,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               Successfully Submitted
             </h3>
             <p style={{ color: "#475569", marginBottom: "1rem" }}>
-              Your application has been received by the Registrar General's Department.
+              Your application has been received by {serviceConfig?.department?.[language] || serviceConfig?.department?.en || "the designated Government Department"}.
             </p>
             <div
               style={{
@@ -118,20 +118,21 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             <div className="printable-receipt" style={{ display: "none" }}>
               <div style={{ textAlign: "center", borderBottom: "2px solid #000", paddingBottom: "1rem", marginBottom: "1.5rem" }}>
                 <h1 style={{ fontSize: "1.6rem", margin: 0 }}>DEMOCRATIC SOCIALIST REPUBLIC OF SRI LANKA</h1>
-                <h2 style={{ fontSize: "1.2rem", margin: "0.25rem 0" }}>Registrar General's Department</h2>
-                <h3 style={{ fontSize: "1rem", margin: 0 }}>Application for Copy of Birth Certificate (Form B 63) - Confirmation Voucher</h3>
+                <h2 style={{ fontSize: "1.2rem", margin: "0.25rem 0" }}>{serviceConfig?.department?.en || "Government Public Service"}</h2>
+                <h3 style={{ fontSize: "1rem", margin: 0 }}>{serviceConfig?.title?.en || "Official Application"} - Confirmation Voucher</h3>
               </div>
               <p><strong>Tracking Reference:</strong> {submissionId}</p>
               <p><strong>Date & Time:</strong> {new Date().toLocaleString()}</p>
-              <p><strong>Applicant Name:</strong> {(formData["applicant_full_name"]?.value as string) || "N/A"}</p>
-              <p><strong>Applicant NIC:</strong> {(formData["applicant_nic"]?.value as string) || "N/A"}</p>
-              <p><strong>Child / Person Name:</strong> {(formData["child_full_name"]?.value as string) || "N/A"}</p>
-              <p><strong>Date of Birth:</strong> {(formData["date_of_birth"]?.value as string) || "N/A"}</p>
-              <p><strong>District of Birth:</strong> {(formData["birth_district"]?.value as string) || "Colombo"}</p>
-              <p><strong>Designated Office:</strong> Divisional Secretariat ({(formData["birth_district"]?.value as string) || "Colombo"})</p>
-              <p><strong>Statutory Stamp Fee:</strong> LKR 100.00 (Paid / Due at counter)</p>
+              {fields.map((f: any) => {
+                const val = formData[f.id]?.value;
+                return val ? (
+                  <p key={f.id}><strong>{f.label?.en || f.id}:</strong> {String(val)}</p>
+                ) : null;
+              })}
+              <p><strong>Designated Office:</strong> {serviceConfig?.office || "Divisional Secretariat"}</p>
+              <p><strong>Statutory Stamp Fee:</strong> {serviceConfig?.statutory_fee || "As applicable"} (Due at counter)</p>
               <div style={{ marginTop: "2rem", borderTop: "1px dashed #666", paddingTop: "1rem" }}>
-                <p>Present this voucher or quote Reference ID <strong>{submissionId}</strong> at Counter 04 of the designated Divisional Secretariat.</p>
+                <p>Present this voucher or quote Reference ID <strong>{submissionId}</strong> at the designated service counter.</p>
               </div>
             </div>
           </div>

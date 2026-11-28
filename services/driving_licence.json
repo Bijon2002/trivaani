@@ -1,0 +1,195 @@
+{
+  "service_id": "driving_licence",
+  "title": {
+    "en": "Driving Licence Application",
+    "si": "රිය ධාවන බලපත්‍ර අයදුම්පත",
+    "ta": "வாகன உரிம விண்ணப்பம்"
+  },
+  "department": {
+    "en": "Department of Motor Traffic, Sri Lanka",
+    "si": "ශ්‍රී ලංකා යන්ත්‍ර රථ ගමනාගමන දෙපාර්තමේන්තුව",
+    "ta": "இலங்கை மோட்டார் போக்குவரத்து திணைக்களம்"
+  },
+  "description": {
+    "en": "Apply for a new driving licence or renew an existing one. Valid for motorcycles, cars and heavy vehicles. Fee: LKR 1,470.",
+    "si": "නව රිය ධාවන බලපත්‍රයක් ලබාගන්නේ හෝ පවතින එකක් අලුත් කරන්නේ. ගාස්තුව: රු. 1,470.",
+    "ta": "புதிய வாகன உரிமம் அல்லது புதுப்பித்தலுக்கு விண்ணப்பிக்கவும். கட்டணம்: ரூ. 1,470."
+  },
+  "statutory_fee": "LKR 1,470",
+  "processing_time": "5 Working Days",
+  "office": "Department of Motor Traffic (Head Office or Provincial Office)",
+  "supported_languages": ["si", "ta", "en"],
+  "required_documents": [
+    {
+      "doc_type": "applicant_nic",
+      "mandatory": true,
+      "title": {
+        "en": "National Identity Card (NIC)",
+        "si": "ජාතික හැඳුනුම්පත",
+        "ta": "தேசிய அடையாள அட்டை"
+      },
+      "description": {
+        "en": "Valid Sri Lankan NIC, front and back.",
+        "si": "වලංගු ශ්‍රී ලංකා ජාතික හැඳුනුම්පත.",
+        "ta": "செல்லுபடியாகும் இலங்கை தேசிய அடையாள அட்டை."
+      },
+      "extractable_fields": ["applicant_nic", "applicant_full_name", "date_of_birth"]
+    },
+    {
+      "doc_type": "medical_certificate",
+      "mandatory": true,
+      "title": {
+        "en": "Medical Certificate (Government Hospital)",
+        "si": "වෛද්‍ය සහතිකය (රජයේ රෝහලෙන්)",
+        "ta": "மருத்துவச் சான்றிதழ் (அரச மருத்துவமனை)"
+      },
+      "description": {
+        "en": "Medical fitness certificate from a government hospital (Form DMT/MED).",
+        "si": "රජයේ රෝහලකින් ලබාගත් වෛද්‍ය සෞඛ්‍ය සහතිකය.",
+        "ta": "அரச மருத்துவமனையிலிருந்து மருத்துவ தகுதிச் சான்றிதழ்."
+      },
+      "extractable_fields": ["medical_clearance_date", "doctor_name"]
+    }
+  ],
+  "fields": [
+    {
+      "id": "application_type",
+      "type": "select",
+      "required": true,
+      "options": ["New Licence", "Renewal", "Duplicate (Lost/Damaged)"],
+      "label": {
+        "en": "Application Type",
+        "si": "අයදුම්පත් වර්ගය",
+        "ta": "விண்ணப்ப வகை"
+      },
+      "hint": {
+        "en": "Select whether new, renewal or duplicate.",
+        "si": "නව, අලුත් කිරීම හෝ නැතිවූ/හානි.",
+        "ta": "புதிய, புதுப்பித்தல் அல்லது நகல் தேர்ந்தெடுக்கவும்."
+      }
+    },
+    {
+      "id": "licence_category",
+      "type": "select",
+      "required": true,
+      "options": ["A1 - Motorcycle (up to 200cc)","A - Motorcycle (over 200cc)","B - Motor Car / Jeep","C - Lorry / Truck","CE - Articulated Lorry","D - Bus","G - Agricultural Tractor","J - Three Wheeler"],
+      "label": {
+        "en": "Licence Category",
+        "si": "රිය ධාවන බලපත්‍ර කාණ්ඩය",
+        "ta": "உரிம வகை"
+      },
+      "hint": {
+        "en": "Vehicle type(s) you wish to drive.",
+        "si": "ධාවනය කිරීමට බලාපොරොත්තු වන වාහන වර්ගය.",
+        "ta": "ஓட்ட விரும்பும் வாகன வகை."
+      }
+    },
+    {
+      "id": "applicant_full_name",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Full Name",
+        "si": "සම්පූර්ණ නම",
+        "ta": "முழுப் பெயர்"
+      },
+      "hint": {
+        "en": "Name as in NIC.",
+        "si": "හැඳුනුම්පතෙහි ඇති නම.",
+        "ta": "அடையாள அட்டையில் உள்ள பெயர்."
+      }
+    },
+    {
+      "id": "date_of_birth",
+      "type": "date",
+      "required": true,
+      "label": {
+        "en": "Date of Birth",
+        "si": "උපන් දිනය",
+        "ta": "பிறந்த திகதி"
+      },
+      "hint": {
+        "en": "Format: YYYY-MM-DD",
+        "si": "ආකෘතිය: වසර-මාසය-දිනය",
+        "ta": "வடிவம்: வருடம்-மாதம்-திகதி"
+      }
+    },
+    {
+      "id": "applicant_nic",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "NIC Number",
+        "si": "ජාතික හැඳුනුම්පත් අංකය",
+        "ta": "தேசிய அடையாள அட்டை இலக்கம்"
+      },
+      "hint": {
+        "en": "Your NIC number.",
+        "si": "ඔබගේ හැඳුනුම්පත් අංකය.",
+        "ta": "உங்கள் அடையாள அட்டை இலக்கம்."
+      }
+    },
+    {
+      "id": "permanent_address",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Permanent Address",
+        "si": "ස්ථිර ලිපිනය",
+        "ta": "நிரந்தர முகவரி"
+      },
+      "hint": {
+        "en": "Full postal address.",
+        "si": "සම්පූර්ණ ලිපිනය.",
+        "ta": "முழு தபால் முகவரி."
+      }
+    },
+    {
+      "id": "district",
+      "type": "select",
+      "required": true,
+      "options": ["Ampara","Anuradhapura","Badulla","Batticaloa","Colombo","Galle","Gampaha","Hambantota","Jaffna","Kalutara","Kandy","Kegalle","Kilinochchi","Kurunegala","Mannar","Matale","Matara","Monaragala","Mullaitivu","Nuwara Eliya","Polonnaruwa","Puttalam","Ratnapura","Trincomalee","Vavuniya"],
+      "label": {
+        "en": "District",
+        "si": "දිස්ත්‍රික්කය",
+        "ta": "மாவட்டம்"
+      },
+      "hint": {
+        "en": "Your residential district.",
+        "si": "ඔබ ජීවත් වන දිස්ත්‍රික්කය.",
+        "ta": "உங்கள் வசிப்பிட மாவட்டம்."
+      }
+    },
+    {
+      "id": "applicant_phone",
+      "type": "tel",
+      "required": true,
+      "label": {
+        "en": "Contact Phone",
+        "si": "සම්බන්ධ දුරකථනය",
+        "ta": "தொடர்பு தொலைபேசி"
+      },
+      "hint": {
+        "en": "Mobile number.",
+        "si": "ජංගම දුරකථන අංකය.",
+        "ta": "கைபேசி எண்."
+      }
+    },
+    {
+      "id": "blood_group",
+      "type": "select",
+      "required": true,
+      "options": ["A+","A-","B+","B-","O+","O-","AB+","AB-","Not Known"],
+      "label": {
+        "en": "Blood Group",
+        "si": "රුධිර කාණ්ඩය",
+        "ta": "இரத்த வகை"
+      },
+      "hint": {
+        "en": "Required for DMT records.",
+        "si": "DMT වාර්තා සඳහා අවශ්‍ය.",
+        "ta": "DMT பதிவுகளுக்கு தேவை."
+      }
+    }
+  ]
+}

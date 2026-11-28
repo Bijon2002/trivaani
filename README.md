@@ -22,7 +22,7 @@ Rather than struggling through complex paper forms or travelling twice to a Divi
 - **Server-Enforced Safety**: `submit_application` is strictly blocked by backend guardrails until the user explicitly reviews and confirms on screen.
 - **Document OCR via Gemini Vision**: Extracts citizen details directly from photos of National Identity Cards (NIC) and hospital birth records with confidence scores.
 - **Accessible UI with Lucide Icons**: Modern, accessible interface featuring clean SVG icons, golden glow animations on voice-filled fields, and a high-contrast Simple Mode for elderly citizens.
-- **Tested & Verified**: 20/20 backend unit and smoke tests passing; 91.7% benchmark accuracy on 120 multilingual Sri Lankan test utterances.
+- **Tested & Verified**: 21/21 backend unit and smoke tests passing; 91.7% benchmark accuracy on 120 multilingual Sri Lankan test utterances.
 
 ---
 
@@ -47,7 +47,7 @@ Measured across 120 curated Sri Lankan benchmark test utterances:
 React + Vite UI  <-- WebSocket (audio + events) -->  FastAPI backend  <-- Live API -->  Gemini Live
  mic, form, camera, confirm, action log               voice_bridge, tools, guardrails      
                                                       vision.py  ---------------------->  Gemini vision (JSON)
-                                                      service config loader, SQLite audit
+                                                      service config loader, MongoDB Atlas + SQLite fallback
 ```
 
 Repository layout:

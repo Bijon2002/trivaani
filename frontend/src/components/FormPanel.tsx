@@ -55,18 +55,18 @@ export const FormPanel: React.FC<FormPanelProps> = ({
       <div className="gov-info-card">
         <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", color: "#334155" }}>
           <Coins size={14} color="#003366" />
-          <span>{t(language, "statutoryFee")} <strong>LKR 100.00</strong></span>
+          <span>{t(language, "statutoryFee")} <strong>{serviceConfig.statutory_fee || "LKR 100.00"}</strong></span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", color: "#334155" }}>
           <Clock size={14} color="#003366" />
-          <span>{t(language, "processingTime")} <strong>{t(language, "oneWorkingDay")}</strong></span>
+          <span>{t(language, "processingTime")} <strong>{serviceConfig.processing_time || t(language, "oneWorkingDay")}</strong></span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", color: "#334155", gridColumn: "span 2" }}>
           <Building2 size={14} color="#003366" />
           <span>
             {t(language, "designatedOffice")}{" "}
             <strong>
-              {t(language, "divisionalSec")} ({(formData["birth_district"]?.value as string) || t(language, "regionalBranch")})
+              {serviceConfig.office || t(language, "divisionalSec")} ({(formData["birth_district"]?.value as string) || (formData["district"]?.value as string) || (formData["marriage_district"]?.value as string) || t(language, "regionalBranch")})
             </strong>
           </span>
         </div>

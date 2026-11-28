@@ -170,7 +170,9 @@ async def chat_with_agent(session_id: str, payload: Dict[str, Any]):
 
 @app.post("/api/session/{session_id}/field")
 async def update_field(session_id: str, payload: Dict[str, Any]):
-    state = get_or_create_session(session_id)
+    service_id = payload.get("service_id", "birth_certificate")
+    language = payload.get("language", "en")
+    state = get_or_create_session(session_id, service_id=service_id, language=language)
     field_id = payload.get("field_id")
     value = payload.get("value")
     source = payload.get("source", "manual")
@@ -181,15 +183,15 @@ async def update_field(session_id: str, payload: Dict[str, Any]):
     return {"status": "SUCCESS", "state": state.to_dict()}
 
 @app.post("/api/session/{session_id}/confirm")
-async def confirm_application(session_id: str):
-    state = get_or_create_session(session_id)
+async def confirm_application(session_id: str, service_id: str = "birth_certificate", language: str = "en"):
+    state = get_or_create_session(session_id, service_id=service_id, language=language)
     state.user_confirm()
     await audit_logger.log_event(session_id, "CONFIRMED", "citizen", {})
     return {"status": "SUCCESS", "confirmed": True, "state": state.to_dict()}
 
 @app.post("/api/session/{session_id}/submit")
-async def submit_application_endpoint(session_id: str):
-    state = get_or_create_session(session_id)
+async def submit_application_endpoint(session_id: str, service_id: str = "birth_certificate", language: str = "en"):
+    state = get_or_create_session(session_id, service_id=service_id, language=language)
     try:
         res = await execute_tool("submit_application", {}, state)
         if res.get("status") == "BLOCKED":
@@ -202,9 +204,11 @@ async def submit_application_endpoint(session_id: str):
 async def upload_document(
     session_id: str,
     doc_type: str = Form(...),
+    service_id: str = Form("birth_certificate"),
+    language: str = Form("en"),
     file: UploadFile = File(...)
 ):
-    state = get_or_create_session(session_id)
+    state = get_or_create_session(session_id, service_id=service_id, language=language)
     content = await file.read()
 
     # Find extractable fields for this document type from service config
@@ -244,6 +248,36 @@ async def upload_document(
 async def get_audit_trail(session_id: str):
     events = await audit_logger.get_session_events(session_id)
     return {"session_id": session_id, "events": events}
+
+
+@app.get("/api/track/{reference_id}")
+async def track_application(reference_id: str):
+    """Look up an application by submission reference ID (e.g., TRV-...) or session ID."""
+    ref = reference_id.strip()
+    if not ref:
+        raise HTTPException(status_code=400, detail="reference_id required")
+
+    for sid, state in sessions.items():
+        if state.submission_id == ref or sid == ref:
+            return {
+                "found": True,
+                "reference_id": state.submission_id or sid,
+                "session_id": sid,
+                "service_id": state.service_id,
+                "service_title": state.config.title.model_dump(),
+                "submitted": state.submitted,
+                "confirmed": state.confirmed,
+                "status": "SUBMITTED" if state.submitted else ("CONFIRMED" if state.confirmed else "IN_PROGRESS"),
+                "filled_fields": len(state.form_data),
+                "total_fields": len(state.config.fields),
+            }
+
+    return {
+        "found": False,
+        "reference_id": ref,
+        "status": "NOT_FOUND",
+        "message": "No active application found with this reference number."
+    }
 
 @app.websocket("/ws/session")
 async def websocket_session_endpoint(

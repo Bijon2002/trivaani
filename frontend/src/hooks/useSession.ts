@@ -318,7 +318,7 @@ export function useSession() {
       const res = await fetch(`${API_URL}/api/session/${sessionId}/field`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ field_id: fieldId, value, source: "manual" })
+        body: JSON.stringify({ field_id: fieldId, value, source: "manual", service_id: serviceId, language })
       });
       const data = await res.json();
       if (data.state) setSessionData(data.state);
@@ -331,7 +331,7 @@ export function useSession() {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: "confirm" }));
     } else {
-      fetch(`${API_URL}/api/session/${sessionId}/confirm`, { method: "POST" })
+      fetch(`${API_URL}/api/session/${sessionId}/confirm?service_id=${serviceId}&language=${language}`, { method: "POST" })
         .then((res) => res.json())
         .then((data) => {
           if (data.state) setSessionData(data.state);
@@ -343,7 +343,7 @@ export function useSession() {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: "submit" }));
     } else {
-      fetch(`${API_URL}/api/session/${sessionId}/submit`, { method: "POST" })
+      fetch(`${API_URL}/api/session/${sessionId}/submit?service_id=${serviceId}&language=${language}`, { method: "POST" })
         .then((res) => res.json())
         .then((data) => {
           if (data.state) setSessionData(data.state);
@@ -355,6 +355,8 @@ export function useSession() {
   const uploadDocument = async (docType: string, file: File) => {
     const formData = new FormData();
     formData.append("doc_type", docType);
+    formData.append("service_id", serviceId);
+    formData.append("language", language);
     formData.append("file", file);
 
     try {

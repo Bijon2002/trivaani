@@ -1,0 +1,163 @@
+{
+  "service_id": "grama_niladhari_certificate",
+  "title": {
+    "en": "Grama Niladhari Certificate",
+    "si": "ග්‍රාම නිලධාරී සහතිකය",
+    "ta": "கிராம உத்தியோகத்தர் சான்றிதழ்"
+  },
+  "department": {
+    "en": "Divisional Secretariat (through Grama Niladhari)",
+    "si": "ප්‍රාදේශීය ලේකම් කාර්යාලය (ග්‍රාම නිලධාරී හරහා)",
+    "ta": "பிரதேச செயலகம் (கிராம உத்தியோகத்தர் மூலம்)"
+  },
+  "description": {
+    "en": "Official residence and character certificate issued by the Grama Niladhari for employment, bank loans, or immigration purposes. Fee: LKR 50.",
+    "si": "රැකියාව, බැංකු ණය හෝ ගිය ගමනාගමන අවශ්‍යතා සඳහා ග්‍රාම නිලධාරී විසින් නිකුත් කරන නිල නිවාස සහ චරිත සහතිකය. ගාස්තුව: රු. 50.",
+    "ta": "வேலைவாய்ப்பு, வங்கி கடன் அல்லது குடியேற்ற நோக்கங்களுக்காக கிராம உத்தியோகத்தரால் வழங்கப்படும் உத்தியோகபூர்வ வசிப்பிட மற்றும் குணாதிசய சான்றிதழ். கட்டணம்: ரூ. 50."
+  },
+  "statutory_fee": "LKR 50",
+  "processing_time": "Same Day - 2 Working Days",
+  "office": "Grama Niladhari Office (your residential GN division)",
+  "supported_languages": ["si", "ta", "en"],
+  "required_documents": [
+    {
+      "doc_type": "applicant_nic",
+      "mandatory": true,
+      "title": {
+        "en": "National Identity Card (NIC)",
+        "si": "ජාතික හැඳුනුම්පත",
+        "ta": "தேசிய அடையாள அட்டை"
+      },
+      "description": {
+        "en": "Valid Sri Lankan NIC, front and back.",
+        "si": "වලංගු ශ්‍රී ලංකා ජාතික හැඳුනුම්පත.",
+        "ta": "செல்லுபடியாகும் இலங்கை தேசிய அடையாள அட்டை."
+      },
+      "extractable_fields": ["applicant_nic", "applicant_full_name"]
+    }
+  ],
+  "fields": [
+    {
+      "id": "certificate_type",
+      "type": "select",
+      "required": true,
+      "options": ["Residence Certificate","Character Certificate","Income Certificate","Residence and Character (Combined)"],
+      "label": {
+        "en": "Certificate Type",
+        "si": "සහතිකය වර්ගය",
+        "ta": "சான்றிதழ் வகை"
+      },
+      "hint": {
+        "en": "Select the type of certificate you need.",
+        "si": "ඔබට අවශ්‍ය සහතිකයේ වර්ගය.",
+        "ta": "தேவையான சான்றிதழ் வகை தேர்ந்தெடுக்கவும்."
+      }
+    },
+    {
+      "id": "applicant_full_name",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Full Name",
+        "si": "සම්පූර්ණ නම",
+        "ta": "முழுப் பெயர்"
+      },
+      "hint": {
+        "en": "Name as in NIC.",
+        "si": "හැඳුනුම්පතෙහි ඇති නම.",
+        "ta": "அடையாள அட்டையில் உள்ள பெயர்."
+      }
+    },
+    {
+      "id": "applicant_nic",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "NIC Number",
+        "si": "ජාතික හැඳුනුම්පත් අංකය",
+        "ta": "தேசிய அடையாள அட்டை இலக்கம்"
+      },
+      "hint": {
+        "en": "Your NIC number.",
+        "si": "ඔබගේ හැඳුනුම්පත් අංකය.",
+        "ta": "உங்கள் அடையாள அட்டை இலக்கம்."
+      }
+    },
+    {
+      "id": "permanent_address",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Full Address (with GN Division)",
+        "si": "සම්පූර්ණ ලිපිනය (ග්‍රාම නිලධාරී කොට්ඨාසය ඇතුළත්ව)",
+        "ta": "முழு முகவரி (கிராம உத்தியோகத்தர் பிரிவு உட்பட)"
+      },
+      "hint": {
+        "en": "Include house number, street, GN division, DS division, district.",
+        "si": "ගෙවතු අංකය, වීදිය, GN කොට්ඨාසය, ප්‍රාදේශීය ලේකම් කොට්ඨාසය, දිස්ත්‍රික්කය.",
+        "ta": "வீட்டு எண், தெரு, GN பிரிவு, DS பிரிவு, மாவட்டம்."
+      }
+    },
+    {
+      "id": "district",
+      "type": "select",
+      "required": true,
+      "options": ["Ampara","Anuradhapura","Badulla","Batticaloa","Colombo","Galle","Gampaha","Hambantota","Jaffna","Kalutara","Kandy","Kegalle","Kilinochchi","Kurunegala","Mannar","Matale","Matara","Monaragala","Mullaitivu","Nuwara Eliya","Polonnaruwa","Puttalam","Ratnapura","Trincomalee","Vavuniya"],
+      "label": {
+        "en": "District",
+        "si": "දිස්ත්‍රික්කය",
+        "ta": "மாவட்டம்"
+      },
+      "hint": {
+        "en": "Your residential district.",
+        "si": "ඔබ ජීවත් වන දිස්ත්‍රික්කය.",
+        "ta": "உங்கள் வசிப்பிட மாவட்டம்."
+      }
+    },
+    {
+      "id": "purpose",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Purpose of Certificate",
+        "si": "සහතිකයේ අවශ්‍යතාවය",
+        "ta": "சான்றிதழின் நோக்கம்"
+      },
+      "hint": {
+        "en": "E.g. Employment, Bank Loan, Visa Application, School Admission.",
+        "si": "රැකියා, බැංකු ණය, වීසා, පාසල් ඇතුළත් කිරීම.",
+        "ta": "உதாரணம்: வேலைவாய்ப்பு, வங்கி கடன், விசா விண்ணப்பம்."
+      }
+    },
+    {
+      "id": "years_at_residence",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Years at Current Residence",
+        "si": "වත්මන් නිවාසයේ ජීවත් වූ කාලය",
+        "ta": "தற்போதைய வசிப்பிடத்தில் வாழ்ந்த ஆண்டுகள்"
+      },
+      "hint": {
+        "en": "Number of years at current address.",
+        "si": "වත්මන් ලිපිනයේ ජීවත් වූ වසර ගණන.",
+        "ta": "தற்போதைய முகவரியில் வாழ்ந்த ஆண்டுகள் எண்ணிக்கை."
+      }
+    },
+    {
+      "id": "applicant_phone",
+      "type": "tel",
+      "required": true,
+      "label": {
+        "en": "Contact Phone",
+        "si": "සම්බන්ධ දුරකථනය",
+        "ta": "தொடர்பு தொலைபேசி"
+      },
+      "hint": {
+        "en": "Mobile number.",
+        "si": "ජංගම දුරකථන අංකය.",
+        "ta": "கைபேசி எண்."
+      }
+    }
+  ]
+}

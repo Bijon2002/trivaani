@@ -9,6 +9,9 @@ import { DocumentScanner } from "./components/DocumentScanner";
 import { ActionLog } from "./components/ActionLog";
 import { ConfirmModal } from "./components/ConfirmModal";
 import { SriLankaSplash } from "./components/SriLankaSplash";
+import { ServicePortal } from "./components/ServicePortal";
+import { StatusAndFeeTools } from "./components/StatusAndFeeTools";
+import { AboutUs } from "./components/AboutUs";
 import { t } from "./i18n";
 
 export const App: React.FC = () => {
@@ -41,11 +44,7 @@ export const App: React.FC = () => {
     uploadDocument
   } = useSession();
 
-  // Connect WebSocket on initial load
-  useEffect(() => {
-    connectWebSocket();
-  }, [connectWebSocket]);
-
+  const [activeView, setActiveView] = useState<"portal" | "workspace" | "tracker" | "about">("portal");
   const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4 | "log">(1);
   const [fontScale, setFontScale] = useState<number>(1);
 
@@ -75,7 +74,54 @@ export const App: React.FC = () => {
         isConnected={isConnected}
         fontScale={fontScale}
         onFontScaleChange={setFontScale}
+        activeView={activeView}
+        onViewChange={setActiveView}
       />
+
+      {activeView === "portal" && (
+        <div key="view-portal" className="page-transition">
+          <ServicePortal
+            language={language}
+            onSelectService={(id) => {
+              switchService(id);
+              setActiveStep(1);
+              setActiveView("workspace");
+            }}
+          />
+        </div>
+      )}
+
+      {activeView === "tracker" && (
+        <div key="view-tracker" className="page-transition">
+          <StatusAndFeeTools
+            language={language}
+            currentSessionId={sessionId}
+            currentSubmissionId={sessionData?.submission_id}
+          />
+        </div>
+      )}
+
+      {activeView === "about" && (
+        <div key="view-about" className="page-transition">
+          <AboutUs
+            language={language}
+            onBackHome={() => setActiveView("portal")}
+          />
+        </div>
+      )}
+
+      {activeView === "workspace" && (
+      <div key="view-workspace" className="page-transition">
+      {/* Official Gov Breadcrumb Bar */}
+      <div className="gov-breadcrumb">
+        <div className="gov-breadcrumb-inner">
+          <button type="button" onClick={() => setActiveView("portal")}>{t(language, "navPortal")}</button>
+          <span>/</span>
+          <span>{serviceConfig?.department?.[language] || serviceConfig?.department?.en || "e-Services"}</span>
+          <span>/</span>
+          <strong>{serviceConfig?.title?.[language] || serviceConfig?.title?.en || serviceId}</strong>
+        </div>
+      </div>
 
       {/* Official Sri Lanka e-Services Hero Banner (gov.lk / rgd.gov.lk style) */}
       {serviceConfig && (
@@ -171,7 +217,7 @@ export const App: React.FC = () => {
         />
 
         {/* Right column: Spacious Active Step Workspace */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+        <div key={`step-${activeStep}`} className="page-transition" style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
           {activeStep === 1 && (
             <>
               <FormPanel
@@ -299,9 +345,40 @@ export const App: React.FC = () => {
           )}
         </div>
       </main>
+      </div>
+      )}
 
-      <footer className="gov-footer">
-        {t(language, "footerText")}
+      <footer className="gov-footer-full">
+        <div className="gov-footer-grid">
+          <div>
+            <h4>{t(language, "footerCol1Title")}</h4>
+            <p style={{ fontWeight: 700, color: "#FFBE29", marginBottom: "0.35rem" }}>{t(language, "footerHours")}</p>
+            <p>{t(language, "footerText")}</p>
+          </div>
+          <div>
+            <h4>{t(language, "footerCol2Title")}</h4>
+            <ul>
+              <li><button type="button" onClick={() => { switchService("birth_certificate"); setActiveView("workspace"); }}>{t(language, "service_birth_certificate")}</button></li>
+              <li><button type="button" onClick={() => { switchService("marriage_certificate"); setActiveView("workspace"); }}>{t(language, "service_marriage_certificate")}</button></li>
+              <li><button type="button" onClick={() => { switchService("passport_application"); setActiveView("workspace"); }}>{t(language, "service_passport_application")}</button></li>
+              <li><button type="button" onClick={() => { switchService("driving_licence"); setActiveView("workspace"); }}>{t(language, "service_driving_licence")}</button></li>
+              <li><button type="button" onClick={() => { switchService("grama_niladhari_certificate"); setActiveView("workspace"); }}>{t(language, "service_grama_niladhari_certificate")}</button></li>
+            </ul>
+          </div>
+          <div>
+            <h4>{t(language, "footerCol3Title")}</h4>
+            <ul>
+              <li><a href="https://www.gov.lk" target="_blank" rel="noreferrer">gov.lk - Official Portal</a></li>
+              <li><a href="https://eservices.gov.lk" target="_blank" rel="noreferrer">eservices.gov.lk</a></li>
+              <li><a href="https://www.gic.gov.lk" target="_blank" rel="noreferrer">1919 - Gov Information Centre</a></li>
+              <li><a href="https://www.immigration.gov.lk" target="_blank" rel="noreferrer">Dept. of Immigration</a></li>
+            </ul>
+          </div>
+        </div>
+        <div className="gov-footer-bottom">
+          <span>Trivaani · Built by Team CodeMode (Lead: Bijosilin Marisilin) · SLIIT Northern Uni, Jaffna</span>
+          <span>DevFest Sri Lanka 2026 · GDG Sri Lanka</span>
+        </div>
       </footer>
 
       <ConsentModal

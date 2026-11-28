@@ -57,3 +57,9 @@ async def test_field_update_and_confirm_flow():
         assert res4.status_code == 200
         events = res4.json()["events"]
         assert len(events) >= 2
+
+        # Check application status tracker
+        res5 = await ac.get(f"/api/track/{sid}")
+        assert res5.status_code == 200
+        assert res5.json()["found"] is True
+        assert res5.json()["status"] == "CONFIRMED"

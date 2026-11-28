@@ -1,0 +1,229 @@
+{
+  "service_id": "marriage_certificate",
+  "title": {
+    "en": "Marriage Certificate Copy Request",
+    "si": "විවාහ සහතික පිටපත් ඉල්ලුම්පත්‍රය",
+    "ta": "திருமணச் சான்றிதழ் பிரதி விண்ணப்பம்"
+  },
+  "department": {
+    "en": "Registrar General's Department, Sri Lanka",
+    "si": "රෙජිස්ට්‍රාර් ජනරාල් දෙපාර්තමේන්තුව, ශ්‍රී ලංකාව",
+    "ta": "பதிவாளர் நாயகம் திணைக்களம், இலங்கை"
+  },
+  "description": {
+    "en": "Official application to request a certified copy of a marriage certificate (Form M 24). Fee: LKR 100 per copy.",
+    "si": "විවාහ සහතිකයක සහතික කළ පිටපතක් ලබාගැනීම සඳහා නිල අයදුම්පත (ආකෘති M 24). ගාස්තුව: රු. 100.",
+    "ta": "திருமணச் சான்றிதழின் சான்றளிக்கப்பட்ட பிரதிக்கான உத்தியோகபூர்வ விண்ணப்பம் (படிவம் M 24). கட்டணம்: ரூ. 100."
+  },
+  "statutory_fee": "LKR 100",
+  "processing_time": "1 Working Day",
+  "office": "Divisional Secretariat (Regional Branch)",
+  "supported_languages": ["si", "ta", "en"],
+  "required_documents": [
+    {
+      "doc_type": "applicant_nic",
+      "mandatory": true,
+      "title": {
+        "en": "Applicant National Identity Card (NIC)",
+        "si": "ඉල්ලුම්කරුගේ ජාතික හැඳුනුම්පත",
+        "ta": "விண்ணப்பதாரரின் தேசிய அடையாள அட்டை"
+      },
+      "description": {
+        "en": "Front and back photo of the applicant's valid Sri Lankan NIC.",
+        "si": "ඉල්ලුම්කරුගේ ශ්‍රී ලංකා ජාතික හැඳුනුම්පතේ ඉදිරිපස හා පසුපස.",
+        "ta": "விண்ணப்பதாரரின் இலங்கை தேசிய அடையாள அட்டையின் முன்பக்கம் மற்றும் பின்பக்கம்."
+      },
+      "extractable_fields": ["applicant_nic", "applicant_full_name"]
+    },
+    {
+      "doc_type": "marriage_registration_slip",
+      "mandatory": false,
+      "title": {
+        "en": "Previous Marriage Certificate or Registration Slip",
+        "si": "පෙර විවාහ සහතිකය හෝ ලියාපදිංචි කුවිතාන්සිය",
+        "ta": "முந்தைய திருமணச் சான்றிதழ் அல்லது பதிவு சீட்டு"
+      },
+      "description": {
+        "en": "If available, provide an old copy or registration receipt.",
+        "si": "ඇත්නම් පැරණි පිටපත හෝ ලියාපදිංචි රිසිට්පත.",
+        "ta": "இருந்தால் பழைய பிரதி அல்லது பதிவு ரசீது வழங்கவும்."
+      },
+      "extractable_fields": ["bride_full_name", "groom_full_name", "marriage_date", "marriage_registration_number"]
+    }
+  ],
+  "fields": [
+    {
+      "id": "groom_full_name",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Groom's Full Name",
+        "si": "කොල්ලාගේ සම්පූර්ණ නම",
+        "ta": "மணமகனின் முழுப் பெயர்"
+      },
+      "hint": {
+        "en": "Full name as registered in marriage records.",
+        "si": "විවාහ ලේඛනයේ ඇති සම්පූර්ණ නම.",
+        "ta": "திருமண பதிவில் உள்ள முழுப் பெயர்."
+      }
+    },
+    {
+      "id": "bride_full_name",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Bride's Full Name",
+        "si": "මනාලියගේ සම්පූර්ණ නම",
+        "ta": "மணமகளின் முழுப் பெயர்"
+      },
+      "hint": {
+        "en": "Maiden name (before marriage) as registered.",
+        "si": "විවාහයට පෙර නම් යොදන්න.",
+        "ta": "திருமணத்திற்கு முன் பெயர்."
+      }
+    },
+    {
+      "id": "marriage_date",
+      "type": "date",
+      "required": true,
+      "label": {
+        "en": "Date of Marriage",
+        "si": "විවාහ දිනය",
+        "ta": "திருமண திகதி"
+      },
+      "hint": {
+        "en": "Format: YYYY-MM-DD",
+        "si": "ආකෘතිය: වසර-මාසය-දිනය",
+        "ta": "வடிவம்: வருடம்-மாதம்-திகதி"
+      }
+    },
+    {
+      "id": "marriage_district",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Ampara","Anuradhapura","Badulla","Batticaloa","Colombo",
+        "Galle","Gampaha","Hambantota","Jaffna","Kalutara",
+        "Kandy","Kegalle","Kilinochchi","Kurunegala","Mannar",
+        "Matale","Matara","Monaragala","Mullaitivu","Nuwara Eliya",
+        "Polonnaruwa","Puttalam","Ratnapura","Trincomalee","Vavuniya"
+      ],
+      "label": {
+        "en": "District of Marriage",
+        "si": "විවාහ දිස්ත්‍රික්කය",
+        "ta": "திருமண மாவட்டம்"
+      },
+      "hint": {
+        "en": "Administrative district where marriage was registered.",
+        "si": "විවාහය ලියාපදිංචි කළ දිස්ත්‍රික්කය.",
+        "ta": "திருமணம் பதிவு செய்யப்பட்ட மாவட்டம்."
+      }
+    },
+    {
+      "id": "marriage_registration_number",
+      "type": "text",
+      "required": false,
+      "label": {
+        "en": "Marriage Registration Number (if known)",
+        "si": "විවාහ ලියාපදිංචි අංකය (දන්නේ නම්)",
+        "ta": "திருமண பதிவு இலக்கம் (தெரிந்தால்)"
+      },
+      "hint": {
+        "en": "Number on old certificate.",
+        "si": "පැරණි සහතිකයේ අංකය.",
+        "ta": "பழைய சான்றிதழில் உள்ள இலக்கம்."
+      }
+    },
+    {
+      "id": "applicant_full_name",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Applicant's Full Name",
+        "si": "ඉල්ලුම්කරුගේ සම්පූර්ණ නම",
+        "ta": "விண்ணப்பதாரரின் முழுப் பெயர்"
+      },
+      "hint": {
+        "en": "Name of person submitting the application.",
+        "si": "අයදුම්පත ඉදිරිපත් කරන අයගේ නම.",
+        "ta": "விண்ணப்பம் சமர்ப்பிக்கும் நபரின் பெயர்."
+      }
+    },
+    {
+      "id": "applicant_nic",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Applicant NIC Number",
+        "si": "ඉල්ලුම්කරුගේ ජාතික හැඳුනුම්පත් අංකය",
+        "ta": "விண்ணப்பதாரரின் தேசிய அடையாள அட்டை இலக்கம்"
+      },
+      "hint": {
+        "en": "10-character (old) or 12-digit (new) NIC.",
+        "si": "ඉලක්කම් 9 + V/X හෝ නව ඉලක්කම් 12.",
+        "ta": "பழைய 9 இலக்கம் + எழுத்து அல்லது புதிய 12 இலக்கம்."
+      }
+    },
+    {
+      "id": "applicant_relationship",
+      "type": "select",
+      "required": true,
+      "options": ["Bride","Groom","Authorized Representative"],
+      "label": {
+        "en": "Relationship to Parties",
+        "si": "විවාහ කාර්යයේ යෙදුනු අයත් ඇති සම්බන්ධතාවය",
+        "ta": "தம்பதிகளுடனான உறவுமுறை"
+      },
+      "hint": {
+        "en": "Your relationship to the married couple.",
+        "si": "ඔබ සහ විවාහ යුවලට ඇති සම්බන්ධතාවය.",
+        "ta": "தம்பதிகளுடன் உங்கள் உறவு."
+      }
+    },
+    {
+      "id": "applicant_phone",
+      "type": "tel",
+      "required": true,
+      "label": {
+        "en": "Applicant Phone Number",
+        "si": "ඉල්ලුම්කරුගේ දුරකථන අංකය",
+        "ta": "விண்ணப்பதாரரின் தொலைபேசி எண்"
+      },
+      "hint": {
+        "en": "Mobile number (e.g. 0771234567).",
+        "si": "ජංගම දුරකථන අංකය.",
+        "ta": "கைபேசி எண்."
+      }
+    },
+    {
+      "id": "applicant_address",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Applicant Mailing Address",
+        "si": "ඉල්ලුම්කරුගේ ලිපිනය",
+        "ta": "விண்ணப்பதாரின் அஞ்சல் முகவரி"
+      },
+      "hint": {
+        "en": "Current postal address.",
+        "si": "වත්මන් ලිපිනය.",
+        "ta": "தற்போதைய முகவரி."
+      }
+    },
+    {
+      "id": "reason_for_copy",
+      "type": "text",
+      "required": true,
+      "label": {
+        "en": "Reason for Request",
+        "si": "ඉල්ලීමේ හේතුව",
+        "ta": "விண்ணப்பத்தின் நோக்கம்"
+      },
+      "hint": {
+        "en": "E.g. Passport, Visa, Employment, Divorce Proceedings.",
+        "si": "උදා: විදේශ ගමන් බලපත්‍රය, රැකියාව.",
+        "ta": "உதாரணம்: கடவுச்சீட்டு, தொழில்."
+      }
+    }
+  ]
+}

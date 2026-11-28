@@ -13,6 +13,8 @@ interface HeaderProps {
   isConnected: boolean;
   fontScale: number;
   onFontScaleChange: (scale: number) => void;
+  activeView: "portal" | "workspace" | "tracker" | "about";
+  onViewChange: (view: "portal" | "workspace" | "tracker" | "about") => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -25,7 +27,9 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleSimpleMode,
   isConnected,
   fontScale,
-  onFontScaleChange
+  onFontScaleChange,
+  activeView,
+  onViewChange
 }) => {
   return (
     <>
@@ -54,71 +58,46 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Institutional Navy Header */}
       <header className="app-header">
-        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+        <button
+          type="button"
+          className="brand-home-btn"
+          onClick={() => onViewChange("portal")}
+          title={t(language, "navPortal")}
+        >
           <div className="brand-title">
-            {/* Sri Lanka Gov Emblem Style Crest */}
-            <div
-              style={{
-                width: "38px",
-                height: "38px",
-                borderRadius: "50%",
-                background: "rgba(255, 190, 41, 0.15)",
-                border: "2px solid #FFBE29",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center"
-              }}
-            >
+            <div className="brand-crest">
               <ShieldCheck size={22} color="#FFBE29" />
             </div>
-            <div>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <div style={{ textAlign: "left" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "nowrap" }}>
                 <span>Trivaani</span>
                 <span className="brand-badge">gov.lk Prototype</span>
               </div>
-              <div style={{ fontSize: "0.72rem", fontWeight: 400, color: "#cbd5e1", marginTop: "1px" }}>
+              <div className="brand-subtext">
                 {t(language, "brandSub")}
               </div>
             </div>
           </div>
-
-          <select
-            value={serviceId}
-            onChange={(e) => onServiceChange(e.target.value)}
-            style={{
-              background: "rgba(255, 255, 255, 0.12)",
-              color: "white",
-              border: "1px solid rgba(255, 255, 255, 0.3)",
-              padding: "0.4rem 0.75rem",
-              borderRadius: "6px",
-              fontSize: "0.85rem",
-              cursor: "pointer"
-            }}
-          >
-            {availableServices.map((svc) => (
-              <option key={svc.service_id} value={svc.service_id} style={{ color: "black" }}>
-                {svc.is_illustrative ? "[Illustrative] " : ""}
-                {svc.title?.[language] || svc.title?.en || svc.service_id}
-              </option>
-            ))}
-          </select>
-        </div>
+        </button>
 
         <div className="header-controls">
-          <div style={{ display: "flex", gap: "0.3rem" }}>
+          <div className="lang-group">
             <button
+              type="button"
               className={`btn-lang ${language === "en" ? "active" : ""}`}
               onClick={() => onLanguageChange("en")}
             >
               English
             </button>
             <button
+              type="button"
               className={`btn-lang ${language === "si" ? "active" : ""}`}
               onClick={() => onLanguageChange("si")}
             >
               සිංහල
             </button>
             <button
+              type="button"
               className={`btn-lang ${language === "ta" ? "active" : ""}`}
               onClick={() => onLanguageChange("ta")}
             >
@@ -127,6 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           <button
+            type="button"
             className="btn-mode"
             onClick={onToggleSimpleMode}
             style={{
@@ -138,7 +118,7 @@ export const Header: React.FC<HeaderProps> = ({
             {simpleMode ? t(language, "standardMode") : t(language, "simpleMode")}
           </button>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.8rem" }}>
+          <div className="live-status-pill">
             <span
               style={{
                 width: "8px",
@@ -151,6 +131,59 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
       </header>
+
+      {/* Secondary Portal Navigation & Service Selector Bar (eservices.gov.lk style) */}
+      <nav className="gov-navbar" aria-label="Primary portal navigation">
+        <div className="gov-navbar-inner">
+          <div className="gov-subnav">
+            <button
+              type="button"
+              className={`gov-nav-tab ${activeView === "portal" ? "active" : ""}`}
+              onClick={() => onViewChange("portal")}
+            >
+              {t(language, "navPortal")}
+            </button>
+            <button
+              type="button"
+              className={`gov-nav-tab ${activeView === "workspace" ? "active" : ""}`}
+              onClick={() => onViewChange("workspace")}
+            >
+              {t(language, "navWorkspace")}
+            </button>
+            <button
+              type="button"
+              className={`gov-nav-tab ${activeView === "tracker" ? "active" : ""}`}
+              onClick={() => onViewChange("tracker")}
+            >
+              {t(language, "navTracker")}
+            </button>
+            <button
+              type="button"
+              className={`gov-nav-tab ${activeView === "about" ? "active" : ""}`}
+              onClick={() => onViewChange("about")}
+            >
+              {t(language, "navAbout")}
+            </button>
+          </div>
+
+          <select
+            className="gov-service-select"
+            value={serviceId}
+            onChange={(e) => {
+              onServiceChange(e.target.value);
+              onViewChange("workspace");
+            }}
+            aria-label="Select Government Service"
+          >
+            {availableServices.map((svc) => (
+              <option key={svc.service_id} value={svc.service_id} style={{ color: "black" }}>
+                {svc.is_illustrative ? "[Illustrative] " : ""}
+                {svc.title?.[language] || svc.title?.en || svc.service_id}
+              </option>
+            ))}
+          </select>
+        </div>
+      </nav>
     </>
   );
 };

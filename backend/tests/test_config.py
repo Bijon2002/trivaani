@@ -33,7 +33,18 @@ def test_list_available_services():
     services = list_available_services()
     service_ids = [s["service_id"] for s in services]
     assert "birth_certificate" in service_ids
+    assert "marriage_certificate" in service_ids
+    assert "passport_application" in service_ids
+    assert "driving_licence" in service_ids
+    assert "grama_niladhari_certificate" in service_ids
     assert "illustrative_water_connection" in service_ids
+
+def test_load_new_sl_gov_services():
+    for sid in ["marriage_certificate", "passport_application", "driving_licence", "grama_niladhari_certificate"]:
+        cfg = load_service_config(sid)
+        assert cfg.service_id == sid
+        assert len(cfg.fields) > 0
+        assert len(cfg.required_documents) > 0
 
 def test_missing_config_raises_error():
     with pytest.raises(FileNotFoundError):

@@ -16,7 +16,7 @@ The model alone is never trusted to make final state mutations or submit citizen
 ## 2. Privacy and Data Handling
 
 - Fake data only in development and testing: All test samples in `samples/` use synthetic names, fake NIC numbers (e.g., `199012304567` or `901234567V`), and fictional addresses.
-- Redacted audit logs: The backend SQLite audit log stores events (`FIELD_SET`, `DOC_READ`, `CONFIRM_REQUESTED`, `SUBMITTED`), but redacts full NIC numbers and phone numbers in persisted logs.
+- Redacted audit logs: The backend MongoDB Atlas audit log (with SQLite fallback) stores events (`FIELD_SET`, `DOC_READ`, `CONFIRM_REQUESTED`, `SUBMITTED`), and redacts full NIC numbers and phone numbers before persisting.
 - Ephemeral processing: Document photos submitted for OCR and field extraction are processed in memory and not stored permanently on server disks.
 
 ## 3. Consent Screen
