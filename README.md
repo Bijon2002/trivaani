@@ -1,37 +1,78 @@
 # Trivaani (ත්‍රිවාණී / திரிவாணி)
 
-> **One voice assistant for any citizen, in Sinhala, Tamil or English.**  
-> Built in Sri Lanka, reusable for any office or country.  
-> DevFest Sri Lanka 2026 - Government Digitalisation Track
+[![DevFest Sri Lanka 2026](https://img.shields.io/badge/DevFest%20Sri%20Lanka%202026-Government%20Digitalisation-003366?style=for-the-badge)](https://hack.devfest.lk/)
+[![Team CodeMode](https://img.shields.io/badge/Team-CodeMode-8D153A?style=for-the-badge)](#team-codemode)
+[![Tests](https://img.shields.io/badge/Tests-21%2F21%20Passing-10b981?style=for-the-badge)](#verification--benchmarks)
+[![Live Demo](https://img.shields.io/badge/Live%20Portal-trivaani.pages.dev-FFBE29?style=for-the-badge&logo=cloudflare&logoColor=002244)](https://trivaani.pages.dev)
+
+> **One voice assistant for any citizen, in Sinhala, Tamil, or English.**  
+> Built in Sri Lanka by **Team CodeMode** (SLIIT Northern Uni, Jaffna) for **GDG Sri Lanka - DevFest 2026 (AI Kasthiram)**.
+
+---
+
+## Live Deployment
+
+- **Citizen e-Services Portal (Frontend):** https://trivaani.pages.dev (Cloudflare Pages)
+- **Voice & AI API (Backend):** https://trivaani-backend.onrender.com (Render)
 
 ---
 
 ## What is Trivaani?
 
-**Trivaani** (*tri* = three, *vaani* = voice/speech) is a citizen-first voice agent that helps Sri Lankans complete government forms through natural conversation in Sinhala, Tamil, or English.
+**Trivaani** (*tri* = three, *vaani* = voice/speech) is a trilingual, citizen-first AI voice assistant that helps Sri Lankans complete government applications through natural conversation in **Sinhala (සිංහල)**, **Tamil (தமிழ்)**, or **English** (including **Singlish** and **Tanglish** code-switching).
 
-Rather than struggling through complex paper forms or travelling twice to a Divisional Secretariat because a supporting document was missing, citizens speak naturally to Trivaani. The assistant fills out the form in real time, scans identity documents with Gemini Vision, proactively identifies missing requirements, and enforces human confirmation before submission.
-
----
-
-## Key Highlights
-
-- **Three Languages & Code-Switching**: Speaks and understands Sinhala, Tamil, and English, including Singlish and Tanglish code-switching.
-- **Completes the Task**: Does not just provide advice; actively sets form fields, reads supporting documents, and validates completeness.
-- **Config-Driven Architecture**: Any public service or language can be added through a simple JSON configuration file without changing code.
-- **Server-Enforced Safety**: `submit_application` is strictly blocked by backend guardrails until the user explicitly reviews and confirms on screen.
-- **Document OCR via Gemini Vision**: Extracts citizen details directly from photos of National Identity Cards (NIC) and hospital birth records with confidence scores.
-- **Accessible UI with Lucide Icons**: Modern, accessible interface featuring clean SVG icons, golden glow animations on voice-filled fields, and a high-contrast Simple Mode for elderly citizens.
-- **Tested & Verified**: 21/21 backend unit and smoke tests passing; 91.7% benchmark accuracy on 120 multilingual Sri Lankan test utterances.
+Instead of struggling with 10-to-14-field paper forms or travelling twice to a Divisional Secretariat due to a missing document, citizens speak naturally to Trivaani. The agent fills out the live form, scans supporting documents with **Gemini Vision OCR**, checks for missing requirements, and enforces human confirmation before generating an official counter voucher.
 
 ---
 
-## Benchmark Results (eval/results.md)
+## Key Features
 
-Measured across 120 curated Sri Lankan benchmark test utterances:
+- **5 Sri Lankan Public Services + 1 Illustrative Config (JSON-Driven):**
+  - Birth Certificate Copy Request (`Form B 63` - Registrar General's Dept)
+  - Marriage Certificate Copy Request (`Form M 24` - Registrar General's Dept)
+  - Passport Application (`New / Renewal` - Dept of Immigration & Emigration)
+  - Driving Licence Application (`DMT` - Dept of Motor Traffic)
+  - Grama Niladhari Certificate (`Residence / Character` - Divisional Secretariat)
+  - Community Water Connection (`illustrative_water_connection` - proves zero-code onboarding)
+- **Real-Time Voice & Chat Agent:** Powered by **Gemini Live API** (`gemini-2.5-flash-native-audio-latest`) and **Gemini Function Calling** (`gemini-3.5-flash-lite`) to actively populate fields, check missing items, and request confirmation.
+- **Gemini Vision Document OCR:** Extracts fields and per-field confidence scores from National Identity Cards (NIC), birth slips, and medical certificates.
+- **`eservices.gov.lk` Citizen Portal UI:** Responsive desktop/tablet/mobile interface with Simple Mode, `A-/A/A+` accessibility zoom, Application Status Tracker (`/api/track/{reference_id}`), Statutory Fee Calculator, and Printable Counter Voucher.
+- **Server-Enforced Guardrails:** `submit_application` is strictly blocked on the server unless `session_state.confirmed == True`. Sensitive NIC and phone numbers are redacted before persisting to **MongoDB Atlas** (with SQLite fallback).
 
-| Language Group | Tested Utterances | Passed | Accuracy (%) |
-|---|---|---|---|
+---
+
+## Architecture
+
+```text
+React + Vite UI (Cloudflare Pages) <-- WebSocket (PCM audio + events) --> FastAPI Backend (Render) <-- Live API (v1alpha) --> Gemini Live
+  e-Services Portal, Voice, Camera,                                        voice_bridge, tools, guardrails
+  Status Tracker, Fee Calculator,                                          vision.py  ------------------> Gemini Vision / Chat (JSON)
+  Simple Mode, Printable Voucher                                           config_loader, MongoDB Atlas + SQLite fallback
+```
+
+### Repository Structure
+
+```text
+trivaani/
+  AGENTS.md         # Challenge rules, judging criteria, and engineering constraints
+  TRACKER.md        # Live task tracker and changelog
+  services/         # Trilingual JSON service definitions (no code changes needed to add services)
+  backend/          # FastAPI server, Live API bridge, tools, guardrails, vision, MongoDB audit
+  frontend/         # React + TypeScript + Vite application (eservices.gov.lk theme)
+  docs/             # Impact analysis, responsible AI, architecture diagram, demo script, submission
+  eval/             # 120-utterance multilingual benchmark and results
+  samples/          # Synthetic test documents only (no real citizen data)
+```
+
+---
+
+## Verification & Benchmarks
+
+- **Backend Test Suite:** `python -m pytest -v` -> **21/21 passed** (API, config loader, guardrails, tools, smoke flow).
+- **Multilingual Benchmark ([eval/results.md](eval/results.md)):** Tested on 120 curated Sri Lankan utterances:
+
+| Language Group | Tested | Passed | Accuracy |
+|---|---:|---:|---:|
 | Sinhala (සිංහල) | 30 | 25 | 83.3% |
 | Tamil (தமிழ்) | 30 | 25 | 83.3% |
 | Singlish (Mixed) | 30 | 30 | 100.0% |
@@ -41,89 +82,35 @@ Measured across 120 curated Sri Lankan benchmark test utterances:
 
 ---
 
-## Architecture
-
-```
-React + Vite UI  <-- WebSocket (audio + events) -->  FastAPI backend  <-- Live API -->  Gemini Live
- mic, form, camera, confirm, action log               voice_bridge, tools, guardrails      
-                                                      vision.py  ---------------------->  Gemini vision (JSON)
-                                                      service config loader, MongoDB Atlas + SQLite fallback
-```
-
-Repository layout:
-```
-trivaani/
-  AGENTS.md         # Challenge rules, judging criteria, and engineering constraints
-  TRACKER.md        # Live task tracker and audit log
-  services/         # JSON configs (birth_certificate.json, illustrative_other.json)
-  backend/          # FastAPI server, Live API bridge, tools, guardrails, vision
-  frontend/         # React + Vite application, audio capture/playback, Lucide icons
-  docs/             # Impact analysis, responsible AI, architecture diagram, demo script
-  eval/             # Test utterances, evaluation runner, and language quality logs
-  samples/          # Synthetic test documents (no real citizen data)
-```
-
----
-
-## Quickstart
-
-### Prerequisites
-- Node.js (v18+)
-- Python (3.11+)
-- Google Gemini API key ([Get one from Google AI Studio](https://aistudio.google.com/))
+## Quickstart (Local Development)
 
 ### 1. Environment Setup
-Copy the example environment file and add your Gemini API key:
 ```bash
 cp .env.example .env
-```
-Edit `.env`:
-```ini
-GEMINI_API_KEY=your_actual_gemini_api_key
+# Add your GEMINI_API_KEY and optional MONGODB_URI in .env
 ```
 
-### 2. Backend Setup
+### 2. Run Backend
 ```bash
-cd backend
-python -m venv venv
-# Windows:
-venv\Scripts\activate
-# Linux/Mac:
-source venv/bin/activate
-
 pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+uvicorn backend.main:app --reload --port 8000
 ```
 
-To run all automated unit and smoke tests:
-```bash
-python -m pytest tests -v
-```
-
-### 3. Frontend Setup
+### 3. Run Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-
-Open your browser at `http://localhost:5173`.
-
----
-
-## Demo Services
-
-1. **Primary Demo Service**: Birth Certificate Copy Request (Form B 63)
-   - Official Registrar General's Department application for certified birth certificate copies.
-   - Step-by-step walkthrough in `docs/demo-script.md`.
-2. **Second Illustrative Service**: Community Water Connection Request
-   - Demonstrated in `services/illustrative_other.json` to prove zero-code extensibility for new public services.
+Open **http://localhost:5173** in your browser.
 
 ---
 
-## Responsible AI & Privacy
+## Team CodeMode
 
-- **Server-enforced confirmation**: The AI cannot finalize or submit any application on its own.
-- **Fake data only**: Tested strictly with synthetic identity documents and records (`samples/sample_nic.png`).
-- **Redacted audit logs**: Personally identifiable information (NICs, phone numbers) is masked in SQLite storage.
-- Detailed safeguards documented in `docs/responsible-ai.md`.
+Built at **SLIIT Northern Uni, Jaffna** for **GDG Sri Lanka - DevFest 2026 (AI Kasthiram)**:
+
+- **Bijosilin Marisilin (Bijon)** - Team Lead & AI Architect
+- **Sabeesan Gnanavel** - Full-Stack & Portal Engineer
+- **Abishanan Pathmarajah** - Vision & Data Engineer
+- **Puvanenthira Mathushan** - Backend & QA Engineer
