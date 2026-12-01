@@ -53,7 +53,7 @@ class VoiceBridgeSession:
                 await self._run_simulated_mode()
 
     async def _run_live_gemini(self) -> None:
-        client = genai.Client(api_key=self.api_key)
+        client = genai.Client(api_key=self.api_key, http_options={"api_version": "v1alpha"})
         system_prompt = get_system_prompt_for_session(
             self.state.config.title.get(self.state.language),
             self.state.language
@@ -154,12 +154,8 @@ class VoiceBridgeSession:
 
                                 if msg_type == "audio":
                                     audio_bytes = base64.b64decode(msg["data"])
-                                    await session.send(
-                                        input=types.LiveClientRealtimeInput(
-                                            media_chunks=[
-                                                types.Blob(data=audio_bytes, mime_type="audio/pcm;rate=16000")
-                                            ]
-                                        )
+                                    await session.send_realtime_input(
+                                        audio=types.Blob(data=audio_bytes, mime_type="audio/pcm;rate=16000")
                                     )
 
                                 elif msg_type == "text":
