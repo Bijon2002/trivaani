@@ -28,31 +28,84 @@
     <meta name="twitter:description" content="Complete Sri Lankan government forms by voice in Sinhala, Tamil, or English. Built by Team CodeMode (Lead: Bijosilin Marisilin) for DevFest Sri Lanka 2026." />
     <meta name="twitter:image" content="/citizen_portal_hero.jpg" />
 
-    <!-- Structured Data (JSON-LD) for Brand & Developer SEO -->
+    <!-- Structured Data (JSON-LD) for SEO & AEO (Answer Engine Optimization) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Trivaani",
-        "alternateName": "Trivaani Citizen Voice Assistant",
-        "applicationCategory": "GovernmentService",
-        "operatingSystem": "Web",
-        "description": "Trilingual (Sinhala, Tamil, English) voice and document AI assistant for Sri Lankan government services, built for GDG Sri Lanka DevFest 2026 AI Kasthiram.",
-        "creator": {
-          "@type": "Organization",
-          "name": "Team CodeMode",
-          "member": [
-            { "@type": "Person", "name": "Bijosilin Marisilin", "alternateName": "Bijon", "jobTitle": "Team Lead" },
-            { "@type": "Person", "name": "Sabeesan Gnanavel" },
-            { "@type": "Person", "name": "Abishanan Pathmarajah" },
-            { "@type": "Person", "name": "Puvanenthira Mathushan" }
-          ],
-          "affiliation": {
-            "@type": "EducationalOrganization",
-            "name": "SLIIT Northern Uni, Jaffna"
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Trivaani",
+            "alternateName": ["Trivaani Citizen Voice Assistant", "ත්‍රිවාණී", "திரிவாணி"],
+            "url": "https://trivaani.pages.dev/",
+            "applicationCategory": "GovernmentService",
+            "operatingSystem": "Web",
+            "inLanguage": ["en", "si", "ta"],
+            "description": "Trivaani is an AI-powered trilingual (Sinhala, Tamil, English) voice and document assistant for Sri Lankan government e-Services, built by Team CodeMode (led by Bijosilin Marisilin / Bijon) at SLIIT Northern Uni Jaffna for GDG Sri Lanka DevFest 2026 AI Kasthiram.",
+            "creator": { "@id": "https://trivaani.pages.dev/#team-codemode" },
+            "award": "DevFest Sri Lanka 2026 - AI Kasthiram (Government Digitalisation Track)"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://trivaani.pages.dev/#team-codemode",
+            "name": "Team CodeMode",
+            "url": "https://trivaani.pages.dev/",
+            "sameAs": ["https://github.com/Bijon2002/trivaani"],
+            "founder": {
+              "@type": "Person",
+              "name": "Bijosilin Marisilin",
+              "alternateName": "Bijon",
+              "jobTitle": "Team Lead & AI Architect"
+            },
+            "member": [
+              { "@type": "Person", "name": "Bijosilin Marisilin", "alternateName": "Bijon", "jobTitle": "Team Lead & AI Architect" },
+              { "@type": "Person", "name": "Sabeesan Gnanavel", "jobTitle": "Full-Stack & Portal Engineer" },
+              { "@type": "Person", "name": "Abishanan Pathmarajah", "jobTitle": "Vision & Data Engineer" },
+              { "@type": "Person", "name": "Puvanenthira Mathushan", "jobTitle": "Backend & QA Engineer" }
+            ],
+            "affiliation": {
+              "@type": "EducationalOrganization",
+              "name": "SLIIT Northern Uni, Jaffna"
+            }
+          },
+          {
+            "@type": "GovernmentService",
+            "name": "Trivaani Sri Lanka Digital Citizen e-Services",
+            "serviceType": "Public Service Application Assistant",
+            "areaServed": { "@type": "Country", "name": "Sri Lanka" },
+            "availableLanguage": ["Sinhala", "Tamil", "English"],
+            "provider": { "@id": "https://trivaani.pages.dev/#team-codemode" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is Trivaani?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Trivaani is a trilingual (Sinhala, Tamil, English) AI voice and document assistant that helps Sri Lankan citizens complete government forms such as Birth Certificates, Marriage Certificates, Passports, Driving Licences, and Grama Niladhari Certificates in under 3 minutes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Who built Trivaani?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Trivaani was built by Team CodeMode at SLIIT Northern Uni, Jaffna, led by Bijosilin Marisilin (Bijon) alongside Sabeesan Gnanavel, Abishanan Pathmarajah, and Puvanenthira Mathushan for GDG Sri Lanka DevFest 2026 (AI Kasthiram)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Trivaani support Sinhala, Tamil, Singlish, and Tanglish?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Trivaani supports spoken and typed Sinhala, Tamil, English, Singlish, and Tanglish using the Google Gemini Live API and Gemini Vision OCR."
+                }
+              }
+            ]
           }
-        },
-        "award": "DevFest Sri Lanka 2026 - AI Kasthiram (Government Digitalisation Track)"
+        ]
       }
     </script>
 
