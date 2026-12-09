@@ -13,9 +13,7 @@ interface ServicePortalProps {
     color?: string;
     badge?: string;
     is_illustrative?: boolean;
-    statutory_fee?: string;
     processing_time?: string;
-    fee_amount?: number;
   }>;
   onSelectService: (serviceId: string) => void;
 }
@@ -64,7 +62,7 @@ export const ServicePortal: React.FC<ServicePortalProps> = ({ language, services
         <span>{t(language, "govTicker")}</span>
       </div>
 
-      <div className="portal-hero">
+      <div className="portal-hero" data-tour-target="portal-services">
         <div className="portal-hero-inner">
           <div className="portal-hero-crest">
             <img src="/sri_lanka_crest.svg" alt="Sri Lanka Crest" width={60} height={60} onError={(e) => { (e.target as HTMLImageElement).style.display="none"; }} />
@@ -105,7 +103,7 @@ export const ServicePortal: React.FC<ServicePortalProps> = ({ language, services
       <div className="portal-services-grid" id="services">
         {visibleServices.length === 0 ? (
           <div className="card" style={{ gridColumn: "1 / -1", textAlign: "center", color: "var(--text-muted)" }}>
-            {services.length === 0 ? "Loading services..." : "No services match this filter."}
+            {services.length === 0 ? t(language, "loadingServices") : t(language, "noServicesMatch")}
           </div>
         ) : (
           visibleServices.map((service, idx) => {
@@ -115,9 +113,6 @@ export const ServicePortal: React.FC<ServicePortalProps> = ({ language, services
               service.title?.en ||
               t(language, `service_${service.service_id}`) ||
               service.service_id.replace(/_/g, " ");
-            const fee =
-              service.statutory_fee ||
-              (service.fee_amount ? `LKR ${service.fee_amount}` : "As applicable");
             const time = service.processing_time || "As applicable";
             const badge =
               service.badge || (service.is_illustrative ? "Illustrative" : undefined);
@@ -138,7 +133,6 @@ export const ServicePortal: React.FC<ServicePortalProps> = ({ language, services
                 </div>
                 <div className="service-card-title">{title}</div>
                 <div className="service-card-meta">
-                  <span className="service-fee">{fee}</span>
                   <span className="service-time"><Clock size={12} /> {time}</span>
                 </div>
                 <div className="service-card-action">

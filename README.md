@@ -33,7 +33,7 @@ Instead of struggling with long paper forms or travelling twice to a Divisional 
   - Additional sample configs for marriage certificates, passports, driving licences, and Grama Niladhari certificates are kept in `examples/` as non-active examples.
 - **Real-Time Voice & Chat Agent:** Powered by **Gemini Live API** (`gemini-2.5-flash-native-audio-latest`) and **Gemini Function Calling** (`gemini-3.5-flash`) to actively populate fields, check missing items, and request confirmation.
 - **Gemini Vision Document OCR:** Extracts fields and per-field confidence scores from National Identity Cards (NIC), birth slips, and medical certificates.
-- **`eservices.gov.lk` Citizen Portal UI:** Responsive desktop/tablet/mobile interface with Simple Mode, `A-/A/A+` accessibility zoom, Application Status Tracker (`/api/track/{reference_id}`), Statutory Fee Calculator, and Printable Submission Summary.
+- **`eservices.gov.lk` Citizen Portal UI:** Responsive desktop/tablet/mobile interface with Simple Mode, `A-/A/A+` accessibility zoom, Application Status Tracker (`/api/track/{reference_id}`), and Printable Submission Summary.
 - **Server-Enforced Guardrails:** `submit_application` is strictly blocked on the server unless `session_state.confirmed == True`. Sensitive NIC and phone numbers are redacted before persisting to **MongoDB Atlas** (with SQLite fallback).
 
 ---
@@ -43,7 +43,7 @@ Instead of struggling with long paper forms or travelling twice to a Divisional 
 ```text
 React + Vite UI (Cloudflare Pages) <-- WebSocket (PCM audio + events) --> FastAPI Backend (Render) <-- Live API (v1alpha) --> Gemini Live
   e-Services Portal, Voice, Camera,                                        voice_bridge, tools, guardrails
-  Status Tracker, Fee Calculator,                                          vision.py  ------------------> Gemini Vision / Chat (JSON)
+  Status Tracker,                                                         vision.py  ------------------> Gemini Vision / Chat (JSON)
   Simple Mode, Printable Summary                                         config_loader, MongoDB Atlas + SQLite fallback
 ```
 

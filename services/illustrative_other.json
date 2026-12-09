@@ -17,9 +17,9 @@
     "ta": "சமூக நீர் வழங்கல் திணைக்களம் (விளக்கத்திற்குரியது)"
   },
   "description": {
-    "en": "Illustrative config demonstrating that Trivaani can onboard a new public service without any code changes.",
-    "si": "කේත වෙනස් කිරීමකින් තොරව නව රාජ්‍ය සේවාවක් ත්‍රිවාණී පද්ධතියට එක් කළ හැකි බව පෙන්වන නිදර්ශනාත්මක වින්‍යාසය.",
-    "ta": "எந்தவொரு குறியீட்டு மாற்றமும் இன்றி புதிய பொதுச் சேவையை திரிவாணி அமைப்பில் இணைக்க முடியும் என்பதை காட்டும் விளக்க மாதிரி."
+    "en": "Illustrative example of a community water connection request form.",
+    "si": "ප්‍රජා ජල සම්බන්ධතාවයක් ඉල්ලීමේ පෝරමය සඳහා වූ නිදර්ශනාත්මක උදාහරණයකි.",
+    "ta": "சமூக நீர் இணைப்பைக் கோரும் படிவத்தின் விளக்க மாதிரி."
   },
   "supported_languages": ["si", "ta", "en"],
   "required_documents": [

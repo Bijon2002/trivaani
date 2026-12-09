@@ -3,6 +3,14 @@ import { AudioRecorder } from "../audio/audioRecorder";
 import { AudioPlayer } from "../audio/audioPlayer";
 import { API_URL, WS_URL } from "../config";
 import { rememberTrackingToken } from "../tracking";
+import { t } from "../i18n";
+
+const sessionErrorMessage = (error: unknown, language: string, fallback: string) => {
+  if (error instanceof TypeError) {
+    return t(language, "assistantServiceUnavailable");
+  }
+  return error instanceof Error ? error.message : fallback;
+};
 
 export interface FormFieldValue {
   value: any;
@@ -323,7 +331,7 @@ export function useSession() {
       scheduleReconnect();
     };
     ws.onerror = () => {
-      setAgentMessage("Voice connection failed. You can retry or use the form.");
+      setAgentMessage(t(languageRef.current, "voiceConnectionIssue"));
     };
     ws.onmessage = (event) => {
       try {
@@ -475,7 +483,7 @@ export function useSession() {
         } catch (err) {
           setAgentState("unavailable");
           setAgentMessage(
-            err instanceof Error ? err.message : "Unable to start the service."
+            sessionErrorMessage(err, languageRef.current, "Unable to start the service.")
           );
         }
       })();
@@ -491,8 +499,11 @@ export function useSession() {
       await connectWebSocket();
     } catch (err) {
       setAgentState("unavailable");
-      const message =
-        err instanceof Error ? err.message : "Unable to start a secure session.";
+      const message = sessionErrorMessage(
+        err,
+        languageRef.current,
+        "Unable to start a secure session."
+      );
       setAgentMessage(message);
       appendSystemMessage(message);
     }
@@ -554,7 +565,7 @@ export function useSession() {
         await ensureSession();
       } catch (err) {
         appendSystemMessage(
-          err instanceof Error ? err.message : "Unable to start a session."
+          sessionErrorMessage(err, languageRef.current, "Unable to start a session.")
         );
         return;
       }

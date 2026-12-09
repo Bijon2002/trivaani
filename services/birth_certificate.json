@@ -19,9 +19,9 @@
     "ta": "பதிவாளர் நாயகம் திணைக்களம், இலங்கை"
   },
   "description": {
-    "en": "Official application to request a certified copy of a birth certificate (Form B 63).",
-    "si": "උප්පැන්න සහතිකයක සහතික කළ පිටපතක් ලබාගැනීම සඳහා වන නිල අයදුම්පත්‍රය (ආකෘති පත්‍ර B 63).",
-    "ta": "பிறப்புச் சான்றிதழின் சான்றளிக்கப்பட்ட பிரதியைப் பெறுவதற்கான உத்தியோகபூர்வ விண்ணப்பம் (படிவம் B 63)."
+    "en": "Demo form for requesting a certified copy of a birth certificate, modeled on Form B 63.",
+    "si": "B 63 ආකෘතියේ ආදර්ශයක් ලෙස සකස් කළ උප්පැන්න සහතිකයක සහතික කළ පිටපතක් ඉල්ලීමේ පෝරමය.",
+    "ta": "பிறப்புச் சான்றிதழின் சான்றளிக்கப்பட்ட பிரதியைக் கோரும் படிவத்தின் மாதிரி. இது படிவம் B 63-ஐ அடிப்படையாகக் கொண்டது."
   },
   "supported_languages": ["si", "ta", "en"],
   "required_documents": [

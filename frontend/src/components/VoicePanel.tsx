@@ -84,7 +84,11 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
   ];
 
   return (
-    <div className="card" style={{ minHeight: "600px", maxHeight: "calc(100vh - 175px)" }}>
+    <div
+      className="card"
+      data-tour-target="assistant-panel"
+      style={{ minHeight: "600px", maxHeight: "calc(100vh - 175px)" }}
+    >
       <div className="card-title">
         <span style={{ display: "flex", alignItems: "center", gap: "0.5rem", whiteSpace: "nowrap" }}>
           <Mic size={18} color="var(--primary)" />
@@ -122,7 +126,8 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
           className={`mic-btn ${isRecording ? "recording" : ""}`}
           onClick={onToggleRecording}
           disabled={agentState === "unavailable" || agentState === "connecting"}
-          title={isRecording ? "Stop Listening" : "Start Speaking"}
+          aria-label={t(language, isRecording ? "stopListening" : "tapMic")}
+          title={t(language, isRecording ? "stopListening" : "tapMic")}
           style={{
             opacity: agentState === "unavailable" || agentState === "connecting" ? 0.55 : 1,
             cursor: agentState === "unavailable" || agentState === "connecting" ? "not-allowed" : "pointer"
@@ -160,7 +165,8 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
                   <button
                     onClick={() => handleSpeakText(msg.text)}
                     style={{ background: "none", border: "none", cursor: "pointer", color: "inherit", padding: "0 2px" }}
-                    title="Read aloud"
+                    aria-label={t(language, "readAloud")}
+                    title={t(language, "readAloud")}
                   >
                     <Volume2 size={13} />
                   </button>

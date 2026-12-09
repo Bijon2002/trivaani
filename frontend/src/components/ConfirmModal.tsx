@@ -145,10 +145,6 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
                 ) : null;
               })}
               <p><strong>{t(language, "designatedOfficeLabel")}:</strong> {serviceConfig?.office || t(language, "divisionalSec")}</p>
-              <p>
-                <strong>{t(language, "statutoryStampFee")}:</strong>{" "}
-                {serviceConfig?.statutory_fee || t(language, "asApplicable")} ({t(language, "feeCounterNote")})
-              </p>
               <div className="receipt-foot">
                 <p>{t(language, "demoSummaryNote")}</p>
               </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Building2, Coins, Clock } from "lucide-react";
+import { Building2, Clock } from "lucide-react";
 import { SessionData } from "../hooks/useSession";
 import { t } from "../i18n";
 
@@ -118,10 +118,6 @@ export const FormPanel: React.FC<FormPanelProps> = ({
       </div>
 
       <div className="gov-info-card">
-        <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", color: "#334155" }}>
-          <Coins size={14} color="#003366" />
-          <span>{t(language, "statutoryFee")} <strong>{serviceConfig.statutory_fee || "As applicable"}</strong></span>
-        </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", color: "#334155" }}>
           <Clock size={14} color="#003366" />
           <span>{t(language, "processingTime")} <strong>{serviceConfig.processing_time || "As applicable"}</strong></span>

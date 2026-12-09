@@ -18,7 +18,7 @@ Ready-to-paste submission template for DevFest Sri Lanka 2026 (AI Kasthiram).
 
 ## 3. Solution and Google AI (Use of Google AI and technical depth - 25%)
 - **What you built:**
-  A trilingual Sri Lankan citizen e-Services portal (`eservices.gov.lk` style) with a real-time AI voice assistant, Gemini Vision document scanner, server-enforced confirmation guardrails, application status tracker, statutory fee calculator, and printable submission summary.
+  A trilingual Sri Lankan citizen e-Services portal (`eservices.gov.lk` style) with a real-time AI voice assistant, Gemini Vision document scanner, server-enforced confirmation guardrails, application status tracker, and printable submission summary.
 - **Google AI products used:**
   - Google Gemini Live API (`gemini-2.5-flash-native-audio-latest`)
   - Google Gemini API (`gemini-3.5-flash` for Vision OCR and Function-Calling Chat)
@@ -28,7 +28,7 @@ Ready-to-paste submission template for DevFest Sri Lanka 2026 (AI Kasthiram).
   2. **Gemini Function Calling:** Executes structured tools (`get_service_requirements`, `set_form_field`, `read_document`, `check_missing`, `request_confirmation`, `submit_application`) to update the live form in real time.
   3. **Gemini Vision (Structured JSON Schema):** Extracts fields and per-field confidence scores from photos of Sri Lankan NICs, birth slips, and medical certificates.
 - **Architecture:**
-  - **Frontend:** React + TypeScript + Vite (`frontend/`) with Web Audio API capture/playback, `eservices.gov.lk` service portal, 4-step guided wizard, Simple Mode, Status Tracker, and Fee Calculator.
+  - **Frontend:** React + TypeScript + Vite (`frontend/`) with Web Audio API capture/playback, `eservices.gov.lk` service portal, 4-step guided wizard, Simple Mode, and Status Tracker.
   - **Backend:** FastAPI (`backend/`) managing WebSocket voice bridge, REST chat/OCR/tracking endpoints, JSON service config loader, and server-side guardrails.
   - **Database:** MongoDB Atlas (`motor` async driver) for redacted audit logs, with SQLite fallback for offline/test runs.
 - **Other tools and services:**
@@ -50,7 +50,7 @@ Ready-to-paste submission template for DevFest Sri Lanka 2026 (AI Kasthiram).
   - End-to-end trilingual voice and text chat filling form fields in real time via Gemini tool calling when a Gemini key is configured.
   - Document upload and Demo Sample NIC scanning through Gemini Vision OCR with confidence scores; demo mode provides a scripted fallback for the birth certificate flow.
   - Two active service configs loaded dynamically from JSON: the birth certificate demo and the illustrative community water connection. Additional configs remain available in `examples/` as non-active samples.
-  - Application Status Tracker (`/api/track/{reference_id}`) and Statutory Fee Calculator.
+  - Application Status Tracker (`/api/track/{reference_id}`).
   - Server-enforced confirmation modal, printable B 63 submission summary, and redacted audit trail.
   - Scripted parser benchmark (`eval/results.md`, 120 utterances): Sinhala 83.3% (25/30), Tamil 83.3% (25/30), Singlish 100.0% (30/30), Tanglish 100.0% (30/30), Overall 91.7% (110/120). This is a rule-based matching check, not a live Gemini accuracy evaluation.
   - Automated test suite: 28/28 backend tests passing (`pytest`) and a clean production Vite build.

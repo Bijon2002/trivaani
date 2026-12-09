@@ -10,9 +10,41 @@ import { ActionLog } from "./components/ActionLog";
 import { ConfirmModal } from "./components/ConfirmModal";
 import { SriLankaSplash } from "./components/SriLankaSplash";
 import { ServicePortal } from "./components/ServicePortal";
-import { StatusAndFeeTools } from "./components/StatusAndFeeTools";
+import { StatusTracker } from "./components/StatusTracker";
 import { AboutUs } from "./components/AboutUs";
+import { GuidedTour } from "./components/GuidedTour";
 import { t } from "./i18n";
+
+const TOUR_DESTINATIONS: Array<{
+  view: "portal" | "workspace" | "tracker";
+  step?: 1 | 2;
+}> = [
+  { view: "portal" },
+  { view: "portal" },
+  { view: "portal" },
+  { view: "workspace", step: 1 },
+  { view: "workspace", step: 2 },
+  { view: "tracker" }
+];
+
+const TOUR_DISMISSED_KEY = "trivaani:guided-tour-dismissed";
+
+const hasDismissedTour = () => {
+  try {
+    return window.sessionStorage.getItem(TOUR_DISMISSED_KEY) === "true";
+  } catch (error) {
+    console.warn("Unable to read the guided-tour preference.", error);
+    return false;
+  }
+};
+
+const rememberTourDismissal = () => {
+  try {
+    window.sessionStorage.setItem(TOUR_DISMISSED_KEY, "true");
+  } catch (error) {
+    console.warn("Unable to save the guided-tour preference.", error);
+  }
+};
 
 export const App: React.FC = () => {
   const {
@@ -51,6 +83,9 @@ export const App: React.FC = () => {
   const [activeView, setActiveView] = useState<"portal" | "workspace" | "tracker" | "about">("portal");
   const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4 | "log">(1);
   const [fontScale, setFontScale] = useState<number>(1);
+  const [tourMode, setTourMode] = useState<"welcome" | "tour" | null>(null);
+  const [tourStep, setTourStep] = useState(0);
+  const [tourDismissed, setTourDismissed] = useState(hasDismissedTour);
 
   const filledCount = sessionData?.missing?.filled_fields_count || 0;
   const totalReq = sessionData?.missing?.total_required_fields || 1;
@@ -69,11 +104,40 @@ export const App: React.FC = () => {
   }, [language]);
 
   useEffect(() => {
+    if (!showConsentModal && activeView === "portal" && !tourDismissed && !tourMode) {
+      setTourMode("welcome");
+    }
+  }, [activeView, showConsentModal, tourDismissed, tourMode]);
+
+  useEffect(() => {
     document.documentElement.style.fontSize = `${16 * fontScale}px`;
     return () => {
       document.documentElement.style.fontSize = "";
     };
   }, [fontScale]);
+
+  const startTour = () => {
+    setActiveView("portal");
+    setTourStep(0);
+    setTourMode("tour");
+  };
+
+  const dismissTour = () => {
+    rememberTourDismissal();
+    setTourDismissed(true);
+    setTourMode(null);
+  };
+
+  const changeTourStep = (step: number) => {
+    if (step >= TOUR_DESTINATIONS.length) {
+      dismissTour();
+      return;
+    }
+    setTourStep(step);
+    const destination = TOUR_DESTINATIONS[step];
+    setActiveView(destination.view);
+    if (destination.step) setActiveStep(destination.step);
+  };
 
   return (
     <div className={simpleMode ? "simple-mode" : ""}>
@@ -93,6 +157,7 @@ export const App: React.FC = () => {
         onFontScaleChange={setFontScale}
         activeView={activeView}
         onViewChange={setActiveView}
+        onStartTour={startTour}
       />
 
       {activeView === "portal" && (
@@ -111,9 +176,8 @@ export const App: React.FC = () => {
 
       {activeView === "tracker" && (
         <div key="view-tracker" className="page-transition">
-          <StatusAndFeeTools
+          <StatusTracker
             language={language}
-            services={availableServices}
             currentSubmissionId={sessionData?.submission_id}
             trackingToken={trackingToken}
           />
@@ -433,6 +497,15 @@ export const App: React.FC = () => {
         }}
         submitState={submitState}
         submitError={submitError}
+      />
+
+      <GuidedTour
+        mode={tourMode}
+        step={tourStep}
+        language={language}
+        onStart={startTour}
+        onSkip={dismissTour}
+        onStepChange={changeTourStep}
       />
     </div>
   );

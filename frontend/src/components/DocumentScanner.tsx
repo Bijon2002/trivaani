@@ -90,7 +90,7 @@ export const DocumentScanner: React.FC<DocumentScannerProps> = ({
   };
 
   return (
-    <div className="card" style={{ marginBottom: "1.5rem" }}>
+    <div className="card" data-tour-target="document-panel" style={{ marginBottom: "1.5rem" }}>
       <div className="card-title">
         <span style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <Camera size={18} color="var(--primary)" />

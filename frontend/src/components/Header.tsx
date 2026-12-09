@@ -1,5 +1,5 @@
-import React from "react";
-import { ShieldCheck } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, Compass, ShieldCheck } from "lucide-react";
 import { AgentState } from "../hooks/useSession";
 import { t } from "../i18n";
 
@@ -8,7 +8,12 @@ interface HeaderProps {
   onLanguageChange: (lang: string) => void;
   serviceId: string;
   onServiceChange: (serviceId: string) => void;
-  availableServices: Array<{ service_id: string; title: any; is_illustrative?: boolean }>;
+  availableServices: Array<{
+    service_id: string;
+    title: Record<string, string>;
+    description?: Record<string, string>;
+    is_illustrative?: boolean;
+  }>;
   simpleMode: boolean;
   onToggleSimpleMode: () => void;
   isConnected: boolean;
@@ -18,6 +23,7 @@ interface HeaderProps {
   onFontScaleChange: (scale: number) => void;
   activeView: "portal" | "workspace" | "tracker" | "about";
   onViewChange: (view: "portal" | "workspace" | "tracker" | "about") => void;
+  onStartTour: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -34,8 +40,62 @@ export const Header: React.FC<HeaderProps> = ({
   fontScale,
   onFontScaleChange,
   activeView,
-  onViewChange
+  onViewChange,
+  onStartTour
 }) => {
+  const [servicePickerOpen, setServicePickerOpen] = useState(false);
+  const servicePickerRef = useRef<HTMLDivElement>(null);
+  const servicePickerTriggerRef = useRef<HTMLButtonElement>(null);
+  const serviceOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const selectedService = availableServices.find((service) => service.service_id === serviceId);
+
+  const serviceTitle = (service: typeof availableServices[number]) => {
+    const title = service.title?.[language] || service.title?.en || service.service_id;
+    return service.is_illustrative ? title.replace(/\s*\([^)]*\)\s*$/, "") : title;
+  };
+  const serviceBadgeLabel = (service: typeof availableServices[number]) =>
+    t(language, service.is_illustrative ? "illustrativeBadge" : "demoBadge");
+  const selectedServiceLabel = selectedService
+    ? `${serviceTitle(selectedService)}, ${serviceBadgeLabel(selectedService)}`
+    : serviceId;
+
+  const focusServiceOption = (index: number) => {
+    const optionCount = availableServices.length;
+    if (optionCount === 0) return;
+    const nextIndex = ((index % optionCount) + optionCount) % optionCount;
+    serviceOptionRefs.current[nextIndex]?.focus();
+  };
+
+  useEffect(() => {
+    if (!servicePickerOpen) return;
+
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (!(event.target instanceof Node) || !servicePickerRef.current?.contains(event.target)) {
+        setServicePickerOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setServicePickerOpen(false);
+        servicePickerTriggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [servicePickerOpen]);
+
+  const chooseService = (nextServiceId: string) => {
+    onServiceChange(nextServiceId);
+    onViewChange("workspace");
+    setServicePickerOpen(false);
+    servicePickerTriggerRef.current?.focus();
+  };
+
   const statusLabel =
     agentState === "live"
       ? t(language, "liveVoice")
@@ -76,6 +136,10 @@ export const Header: React.FC<HeaderProps> = ({
           <span>{t(language, "govTopBar")}</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <button type="button" className="tour-launcher" onClick={onStartTour}>
+            <Compass size={15} aria-hidden="true" />
+            <span>{t(language, "guidedTourLabel")}</span>
+          </button>
           <div style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
             <button type="button" className="gov-a11y-btn" onClick={() => onFontScaleChange(Math.max(0.9, fontScale - 0.1))} title="Decrease text size">A-</button>
             <button type="button" className="gov-a11y-btn" onClick={() => onFontScaleChange(1)} title="Reset text size">A</button>
@@ -108,7 +172,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </button>
 
-        <div className="header-controls">
+        <div className="header-controls" data-tour-target="header-controls">
           <div className="lang-group">
             <button
               type="button"
@@ -162,7 +226,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Secondary Portal Navigation & Service Selector Bar (eservices.gov.lk style) */}
       <nav className="gov-navbar" aria-label="Primary portal navigation">
-        <div className="gov-navbar-inner">
+        <div className="gov-navbar-inner" data-tour-target="primary-navigation">
           <div className="gov-subnav">
             <button
               type="button"
@@ -194,22 +258,96 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </div>
 
-          <select
-            className="gov-service-select"
-            value={serviceId}
-            onChange={(e) => {
-              onServiceChange(e.target.value);
-              onViewChange("workspace");
+          <div
+            className="service-picker"
+            ref={servicePickerRef}
+            onBlur={(event) => {
+              const nextTarget = event.relatedTarget;
+              if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
+                setServicePickerOpen(false);
+              }
             }}
-            aria-label="Select demo service"
           >
-            {availableServices.map((svc) => (
-              <option key={svc.service_id} value={svc.service_id} style={{ color: "black" }}>
-                {svc.is_illustrative ? "[Illustrative] " : ""}
-                {svc.title?.[language] || svc.title?.en || svc.service_id}
-              </option>
-            ))}
-          </select>
+            <button
+              type="button"
+              className={`service-picker-trigger ${servicePickerOpen ? "open" : ""}`}
+              ref={servicePickerTriggerRef}
+              aria-expanded={servicePickerOpen}
+              aria-controls="service-picker-options"
+              aria-label={`${t(language, "selectService")}: ${selectedServiceLabel}`}
+              onClick={() => setServicePickerOpen((open) => !open)}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowDown" && !servicePickerOpen) {
+                  event.preventDefault();
+                  setServicePickerOpen(true);
+                  const selectedIndex = availableServices.findIndex((service) => service.service_id === serviceId);
+                  window.requestAnimationFrame(() => focusServiceOption(Math.max(0, selectedIndex)));
+                }
+              }}
+            >
+              <span className="service-picker-copy">
+                <span className="service-picker-label">{t(language, "selectService")}</span>
+                <span className="service-picker-current">
+                  <span>{selectedService ? serviceTitle(selectedService) : serviceId}</span>
+                  {selectedService && (
+                    <span className={`service-picker-badge ${selectedService.is_illustrative ? "service-picker-badge--illustrative" : "service-picker-badge--demo"}`}>
+                      {serviceBadgeLabel(selectedService)}
+                    </span>
+                  )}
+                </span>
+              </span>
+              <ChevronDown
+                size={18}
+                aria-hidden="true"
+                className={`service-picker-chevron ${servicePickerOpen ? "open" : ""}`}
+              />
+            </button>
+            <div
+              id="service-picker-options"
+              className="service-picker-menu"
+              role="group"
+              aria-label={t(language, "selectService")}
+              hidden={!servicePickerOpen}
+            >
+              <div className="service-picker-heading">{t(language, "selectService")}</div>
+              {availableServices.map((service, index) => {
+                const description = service.description?.[language] || service.description?.en;
+                return (
+                  <button
+                    type="button"
+                    key={service.service_id}
+                    ref={(element) => {
+                      serviceOptionRefs.current[index] = element;
+                    }}
+                    className={`service-picker-option ${service.service_id === serviceId ? "selected" : ""}`}
+                    aria-current={service.service_id === serviceId ? "true" : undefined}
+                    onClick={() => chooseService(service.service_id)}
+                    onKeyDown={(event) => {
+                      const currentIndex = availableServices.findIndex((item) => item.service_id === service.service_id);
+                      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                        event.preventDefault();
+                        focusServiceOption(currentIndex + (event.key === "ArrowDown" ? 1 : -1));
+                      } else if (event.key === "Home" || event.key === "End") {
+                        event.preventDefault();
+                        focusServiceOption(event.key === "Home" ? 0 : availableServices.length - 1);
+                      }
+                    }}
+                  >
+                    <span className="service-picker-option-copy">
+                      <span className="service-picker-option-title">{serviceTitle(service)}</span>
+                      {description && <span className="service-picker-option-description">{description}</span>}
+                    </span>
+                    <span className="service-picker-option-meta">
+                      <span className={`service-picker-badge ${service.is_illustrative ? "service-picker-badge--illustrative" : "service-picker-badge--demo"}`}>
+                        {serviceBadgeLabel(service)}
+                      </span>
+                      {service.service_id === serviceId && <Check size={18} aria-hidden="true" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </nav>
     </>
