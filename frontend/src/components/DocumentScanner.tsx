@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Camera, FileCheck2, Upload, Sparkles } from "lucide-react";
+import { AlertCircle, Camera, FileCheck2, Upload, Sparkles } from "lucide-react";
 import { SessionData } from "../hooks/useSession";
 import { t } from "../i18n";
 
@@ -31,12 +31,22 @@ export const DocumentScanner: React.FC<DocumentScannerProps> = ({
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
     setIsScanning(true);
-    const result = await onUploadDocument(selectedDocType, file);
-    setIsScanning(false);
-    setLastScanResult(result);
+    setLastScanResult(null);
+    try {
+      const result = await onUploadDocument(selectedDocType, file);
+      setLastScanResult(result);
+    } catch (err) {
+      setLastScanResult({
+        status: "ERROR",
+        error: err instanceof Error ? err.message : "Document upload failed."
+      });
+    } finally {
+      setIsScanning(false);
+    }
   };
 
   const handleScanSampleNIC = async () => {
@@ -63,9 +73,18 @@ export const DocumentScanner: React.FC<DocumentScannerProps> = ({
       if (blob) {
         const file = new File([blob], "synthetic_sample_nic.png", { type: "image/png" });
         setIsScanning(true);
-        const result = await onUploadDocument("applicant_nic", file);
-        setIsScanning(false);
-        setLastScanResult(result);
+        setLastScanResult(null);
+        try {
+          const result = await onUploadDocument("applicant_nic", file);
+          setLastScanResult(result);
+        } catch (err) {
+          setLastScanResult({
+            status: "ERROR",
+            error: err instanceof Error ? err.message : "Document upload failed."
+          });
+        } finally {
+          setIsScanning(false);
+        }
       }
     });
   };
@@ -196,6 +215,27 @@ export const DocumentScanner: React.FC<DocumentScannerProps> = ({
             <span>{t(language, "demoSample")}</span>
           </button>
         </div>
+
+        {lastScanResult && lastScanResult.status === "ERROR" && (
+          <div
+            role="alert"
+            style={{
+              marginTop: "0.5rem",
+              padding: "0.65rem 0.8rem",
+              background: "#fef2f2",
+              border: "1px solid #fecaca",
+              borderRadius: "8px",
+              color: "#991b1b",
+              fontSize: "0.8rem",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.4rem"
+            }}
+          >
+            <AlertCircle size={15} />
+            <span>{lastScanResult.error || "Document upload failed."}</span>
+          </div>
+        )}
 
         {lastScanResult && lastScanResult.extracted_fields && (
           <div style={{ marginTop: "0.5rem", padding: "0.75rem", background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: "8px", fontSize: "0.8rem" }}>

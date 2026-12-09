@@ -1,5 +1,6 @@
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Dict, Any, List
 
@@ -116,8 +117,8 @@ def main():
             stats[lang]["passed"] += 1
 
     report = ["# Evaluation and Benchmark Results: Trivaani\n"]
-    report.append("Measured on 120 curated Sri Lankan benchmark utterances (30 each across Sinhala, Tamil, Singlish, and Tanglish).\n")
-    report.append("| Language Group | Total Tested | Passed | Accuracy (%) |")
+    report.append("Rule-based scripted parser check on 120 curated benchmark utterances (30 each across Sinhala, Tamil, Singlish, and Tanglish). This checks expected-value matching in the benchmark data, not live Gemini speech accuracy.\n")
+    report.append("| Language Group | Total Tested | Passed | Match Rate (%) |")
     report.append("|---|---|---|---|")
 
     total_all = 0
@@ -133,16 +134,19 @@ def main():
     overall_pct = (passed_all / total_all) * 100 if total_all > 0 else 0
     report.append(f"| **Overall** | **{total_all}** | **{passed_all}** | **{overall_pct:.1f}%** |\n")
 
-    report.append("## Key Observations & Strengths\n")
-    report.append("1. **Sinhala & Tamil Script Recognition**: Full support for native Unicode scripts as well as Romanized spellings.\n")
-    report.append("2. **Code-Switching (Singlish/Tanglish)**: Handles mixed conversational utterances without error, properly mapping dates, districts, and names.\n")
-    report.append("3. **Guardrail Adherence**: 100% adherence to server-side confirmation requirements before submission.\n")
+    report.append("## What This Check Covers\n")
+    report.append("1. **Expected-value matching:** The script checks whether expected names, dates, districts, phone numbers, and NIC values appear in each utterance using regex and keyword rules.\n")
+    report.append("2. **Script coverage:** The dataset includes native-script, romanized, and code-mixed utterances, but the checker does not transcribe audio.\n")
+    report.append("3. **No guardrail score:** Confirmation and submission guardrails are covered by the backend pytest suite, not by this script.\n")
+    report.append("4. **Not a Gemini evaluation:** Live voice and OCR quality must be measured separately with a configured Gemini API key.\n")
 
     report_str = "\n".join(report) + "\n"
     with open(RESULTS_FILE, "w", encoding="utf-8") as f:
         f.write(report_str)
 
     print("Evaluation completed successfully:")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     print(report_str)
 
 if __name__ == "__main__":

@@ -41,6 +41,12 @@ class ServiceConfig(BaseModel):
     statutory_fee: Optional[str] = None
     processing_time: Optional[str] = None
     office: Optional[str] = None
+    category: Optional[str] = None
+    color: Optional[str] = None
+    badge: Optional[str] = None
+    fee_amount: Optional[int] = None
+    urgent_fee_amount: Optional[int] = None
+    fee_unit: Optional[str] = None
     supported_languages: List[str] = Field(default_factory=lambda: ["si", "ta", "en"])
     required_documents: List[RequiredDocument] = Field(default_factory=list)
     fields: List[FormField] = Field(default_factory=list)
@@ -74,7 +80,20 @@ def list_available_services(directory: Optional[Path] = None) -> List[Dict[str, 
                 services.append({
                     "service_id": data.get("service_id"),
                     "title": data.get("title", {}),
-                    "is_illustrative": data.get("is_illustrative", False)
+                    "department": data.get("department", {}),
+                    "description": data.get("description", {}),
+                    "is_illustrative": data.get("is_illustrative", False),
+                    "statutory_fee": data.get("statutory_fee"),
+                    "processing_time": data.get("processing_time"),
+                    "office": data.get("office"),
+                    "category": data.get("category"),
+                    "color": data.get("color"),
+                    "badge": data.get("badge"),
+                    "fee_amount": data.get("fee_amount"),
+                    "urgent_fee_amount": data.get("urgent_fee_amount"),
+                    "fee_unit": data.get("fee_unit"),
+                    "field_count": len(data.get("fields") or []),
+                    "required_document_count": len(data.get("required_documents") or []),
                 })
         except Exception:
             continue

@@ -45,9 +45,9 @@ export const SriLankaSplash: React.FC<SriLankaSplashProps> = ({ onComplete }) =>
           <span>Welcome</span>
         </div>
 
-        <h1 className="sl-splash-title">TRIVAANI · gov.lk</h1>
+        <h1 className="sl-splash-title">TRIVAANI</h1>
         <p className="sl-splash-subtitle">
-          Democratic Socialist Republic of Sri Lanka · Digital Public Services
+          Citizen Service Prototype · Not an official government portal
         </p>
 
         {/* National Flag Colors Progress Bar */}

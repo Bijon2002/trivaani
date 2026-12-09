@@ -18,7 +18,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({ logs, sessionId, language 
           <span>{t(language, "actionLogTitle")}</span>
         </span>
         <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-          Session: {sessionId.substring(0, 10)}...
+          {t(language, "sessionLabel")}: {sessionId.substring(0, 10)}...
         </span>
       </div>
 
@@ -45,7 +45,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({ logs, sessionId, language 
               </div>
               {log.args && Object.keys(log.args).length > 0 && (
                 <div style={{ color: "#475569", fontFamily: "monospace", fontSize: "0.7rem" }}>
-                  args: {JSON.stringify(log.args)}
+                  {t(language, "argsLabel")}: {JSON.stringify(log.args)}
                 </div>
               )}
             </div>

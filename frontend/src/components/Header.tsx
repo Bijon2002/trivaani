@@ -1,5 +1,6 @@
 import React from "react";
-import { ShieldCheck, PhoneCall } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
+import { AgentState } from "../hooks/useSession";
 import { t } from "../i18n";
 
 interface HeaderProps {
@@ -11,6 +12,8 @@ interface HeaderProps {
   simpleMode: boolean;
   onToggleSimpleMode: () => void;
   isConnected: boolean;
+  agentState: AgentState;
+  agentMessage?: string;
   fontScale: number;
   onFontScaleChange: (scale: number) => void;
   activeView: "portal" | "workspace" | "tracker" | "about";
@@ -26,14 +29,43 @@ export const Header: React.FC<HeaderProps> = ({
   simpleMode,
   onToggleSimpleMode,
   isConnected,
+  agentState,
+  agentMessage,
   fontScale,
   onFontScaleChange,
   activeView,
   onViewChange
 }) => {
+  const statusLabel =
+    agentState === "live"
+      ? t(language, "liveVoice")
+      : agentState === "connecting"
+        ? t(language, "agentConnecting")
+        : agentState === "simulated"
+          ? t(language, "agentSimulated")
+          : agentState === "degraded"
+            ? t(language, "agentDegraded")
+            : agentState === "unavailable"
+              ? t(language, "agentUnavailable")
+              : t(language, "ready");
+  const statusColor =
+    agentState === "live"
+      ? "#10b981"
+      : agentState === "connecting"
+        ? "#38bdf8"
+        : agentState === "simulated"
+          ? "#f59e0b"
+          : agentState === "degraded"
+            ? "#f97316"
+            : agentState === "unavailable"
+              ? "#ef4444"
+              : isConnected
+                ? "#10b981"
+                : "#f59e0b";
+
   return (
     <>
-      {/* Official Sri Lankan Government Top Strip with Accessibility Toolbar (rgd.gov.lk style) */}
+      {/* Government-style top strip with prototype disclaimer and accessibility toolbar */}
       <div className="gov-topbar">
         <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
           <div className="gov-flag-strip" aria-hidden="true">
@@ -48,10 +80,6 @@ export const Header: React.FC<HeaderProps> = ({
             <button type="button" className="gov-a11y-btn" onClick={() => onFontScaleChange(Math.max(0.9, fontScale - 0.1))} title="Decrease text size">A-</button>
             <button type="button" className="gov-a11y-btn" onClick={() => onFontScaleChange(1)} title="Reset text size">A</button>
             <button type="button" className="gov-a11y-btn" onClick={() => onFontScaleChange(Math.min(1.25, fontScale + 0.1))} title="Increase text size">A+</button>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", opacity: 0.95 }}>
-            <PhoneCall size={13} />
-            <span>1919</span>
           </div>
         </div>
       </div>
@@ -71,7 +99,7 @@ export const Header: React.FC<HeaderProps> = ({
             <div style={{ textAlign: "left" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "nowrap" }}>
                 <span>Trivaani</span>
-                <span className="brand-badge">gov.lk Prototype</span>
+                <span className="brand-badge">Independent Prototype</span>
               </div>
               <div className="brand-subtext">
                 {t(language, "brandSub")}
@@ -118,16 +146,16 @@ export const Header: React.FC<HeaderProps> = ({
             {simpleMode ? t(language, "standardMode") : t(language, "simpleMode")}
           </button>
 
-          <div className="live-status-pill">
+          <div className="live-status-pill" title={agentMessage || statusLabel}>
             <span
               style={{
                 width: "8px",
                 height: "8px",
                 borderRadius: "50%",
-                background: isConnected ? "#10b981" : "#f59e0b"
+                background: statusColor
               }}
             />
-            <span>{isConnected ? t(language, "liveVoice") : t(language, "ready")}</span>
+            <span>{statusLabel}</span>
           </div>
         </div>
       </header>
@@ -173,7 +201,7 @@ export const Header: React.FC<HeaderProps> = ({
               onServiceChange(e.target.value);
               onViewChange("workspace");
             }}
-            aria-label="Select Government Service"
+            aria-label="Select demo service"
           >
             {availableServices.map((svc) => (
               <option key={svc.service_id} value={svc.service_id} style={{ color: "black" }}>

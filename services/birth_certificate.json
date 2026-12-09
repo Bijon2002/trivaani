@@ -1,5 +1,13 @@
 {
   "service_id": "birth_certificate",
+  "category": "records",
+  "color": "#003366",
+  "badge": "Popular",
+  "statutory_fee": "LKR 100.00",
+  "processing_time": "1 Working Day",
+  "fee_amount": 100,
+  "urgent_fee_amount": 100,
+  "fee_unit": "copy",
   "title": {
     "en": "Birth Certificate Copy Request",
     "si": "උප්පැන්න සහතික පිටපත් ඉල්ලුම්පත්‍රය",

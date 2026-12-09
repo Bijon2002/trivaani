@@ -50,4 +50,4 @@ This script provides a 3-minute demonstration path for the judges.
 
 ### Step 6: Config-Driven Extensibility Proof (2:50 - 3:00)
 - Show `services/illustrative_other.json`.
-- Demonstrate that changing one configuration string swaps the entire form, fields, and language labels without modifying backend or frontend code.
+- Demonstrate that a supported service definition can swap the form, fields, and metadata without changing backend code; the frontend reads service metadata from the API.

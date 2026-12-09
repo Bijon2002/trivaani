@@ -1,6 +1,11 @@
 {
   "service_id": "illustrative_water_connection",
   "is_illustrative": true,
+  "category": "community",
+  "color": "#0e7490",
+  "badge": "Illustrative",
+  "statutory_fee": "Varies",
+  "processing_time": "Varies",
   "title": {
     "en": "Community Water Connection Request (Illustrative)",
     "si": "ප්‍රජා ජල සැපයුම් අයදුම්පත (නිදර්ශනාත්මක)",

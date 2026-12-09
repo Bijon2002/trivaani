@@ -26,14 +26,18 @@ export const App: React.FC = () => {
     actionLogs,
     isRecording,
     isConnected,
+    agentState,
+    agentMessage,
     activeFieldId,
     showConfirmModal,
     showConsentModal,
     simpleMode,
+    submitState,
+    submitError,
+    trackingToken,
     setShowConfirmModal,
-    setShowConsentModal,
     setSimpleMode,
-    connectWebSocket,
+    acceptConsent,
     toggleRecording,
     sendTextMessage,
     switchLanguage,
@@ -60,8 +64,19 @@ export const App: React.FC = () => {
     }
   }, [isSubmitted]);
 
+  useEffect(() => {
+    document.documentElement.lang = language === "si" ? "si" : language === "ta" ? "ta" : "en";
+  }, [language]);
+
+  useEffect(() => {
+    document.documentElement.style.fontSize = `${16 * fontScale}px`;
+    return () => {
+      document.documentElement.style.fontSize = "";
+    };
+  }, [fontScale]);
+
   return (
-    <div className={simpleMode ? "simple-mode" : ""} style={{ zoom: fontScale }}>
+    <div className={simpleMode ? "simple-mode" : ""}>
       <SriLankaSplash />
       <Header
         language={language}
@@ -72,6 +87,8 @@ export const App: React.FC = () => {
         simpleMode={simpleMode}
         onToggleSimpleMode={() => setSimpleMode(!simpleMode)}
         isConnected={isConnected}
+        agentState={agentState}
+        agentMessage={agentMessage}
         fontScale={fontScale}
         onFontScaleChange={setFontScale}
         activeView={activeView}
@@ -82,6 +99,7 @@ export const App: React.FC = () => {
         <div key="view-portal" className="page-transition">
           <ServicePortal
             language={language}
+            services={availableServices}
             onSelectService={(id) => {
               switchService(id);
               setActiveStep(1);
@@ -95,8 +113,9 @@ export const App: React.FC = () => {
         <div key="view-tracker" className="page-transition">
           <StatusAndFeeTools
             language={language}
-            currentSessionId={sessionId}
+            services={availableServices}
             currentSubmissionId={sessionData?.submission_id}
+            trackingToken={trackingToken}
           />
         </div>
       )}
@@ -214,6 +233,8 @@ export const App: React.FC = () => {
           onToggleRecording={toggleRecording}
           onSendText={sendTextMessage}
           language={language}
+          agentState={agentState}
+          agentMessage={agentMessage}
         />
 
         {/* Right column: Spacious Active Step Workspace */}
@@ -358,11 +379,20 @@ export const App: React.FC = () => {
           <div>
             <h4>{t(language, "footerCol2Title")}</h4>
             <ul>
-              <li><button type="button" onClick={() => { switchService("birth_certificate"); setActiveView("workspace"); }}>{t(language, "service_birth_certificate")}</button></li>
-              <li><button type="button" onClick={() => { switchService("marriage_certificate"); setActiveView("workspace"); }}>{t(language, "service_marriage_certificate")}</button></li>
-              <li><button type="button" onClick={() => { switchService("passport_application"); setActiveView("workspace"); }}>{t(language, "service_passport_application")}</button></li>
-              <li><button type="button" onClick={() => { switchService("driving_licence"); setActiveView("workspace"); }}>{t(language, "service_driving_licence")}</button></li>
-              <li><button type="button" onClick={() => { switchService("grama_niladhari_certificate"); setActiveView("workspace"); }}>{t(language, "service_grama_niladhari_certificate")}</button></li>
+              {availableServices.map((service) => (
+                <li key={service.service_id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      switchService(service.service_id);
+                      setActiveStep(1);
+                      setActiveView("workspace");
+                    }}
+                  >
+                    {service.title?.[language] || service.title?.en || service.service_id}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
           <div>
@@ -384,9 +414,7 @@ export const App: React.FC = () => {
       <ConsentModal
         isOpen={showConsentModal}
         onAccept={() => {
-          setShowConsentModal(false);
-          // If not connected, connect
-          if (!isConnected) connectWebSocket();
+          void acceptConsent();
         }}
         language={language}
       />
@@ -397,8 +425,14 @@ export const App: React.FC = () => {
         sessionData={sessionData}
         serviceConfig={serviceConfig}
         language={language}
-        onConfirm={userConfirm}
-        onSubmit={submitApplication}
+        onConfirm={() => {
+          void userConfirm();
+        }}
+        onSubmit={() => {
+          void submitApplication();
+        }}
+        submitState={submitState}
+        submitError={submitError}
       />
     </div>
   );

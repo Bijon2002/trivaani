@@ -698,6 +698,19 @@ html, body {
   font-size: 0.8rem;
 }
 
+.printable-receipt {
+  display: none;
+}
+
+.spin-icon {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* Print Styles for Official Application Voucher */
 @media print {
   body * {
@@ -707,6 +720,7 @@ html, body {
     visibility: visible;
   }
   .printable-receipt {
+    display: block;
     position: absolute;
     left: 0;
     top: 0;
@@ -714,6 +728,15 @@ html, body {
     padding: 2rem;
     color: #000;
     background: #fff;
+  }
+  .modal-overlay {
+    position: static;
+    background: #fff;
+  }
+  .modal-content {
+    box-shadow: none;
+    max-width: none;
+    width: 100%;
   }
 }
 

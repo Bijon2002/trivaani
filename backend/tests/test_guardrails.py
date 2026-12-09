@@ -2,54 +2,53 @@ import pytest
 from backend.session_state import SessionState
 from backend.guardrails import check_submit_guardrail, GuardrailBlockedException, redact_sensitive_text
 
-def test_submit_without_confirm_is_blocked():
+def test_submit_without_consent_is_blocked(fill_required):
     state = SessionState()
-    # Populate all fields
-    for field in state.config.fields:
-        state.set_field(field.id, "Test Value")
+    fill_required(state)
+    state.record_document("applicant_nic", {"applicant_nic": "199512345678"})
+    state.user_confirm()
+
+    with pytest.raises(GuardrailBlockedException) as exc_info:
+        check_submit_guardrail(state)
+    assert "Citizen consent is required" in str(exc_info.value)
+
+def test_submit_without_confirm_is_blocked(fill_required):
+    state = SessionState(consent_granted=True)
+    fill_required(state)
     state.record_document("applicant_nic", {"applicant_nic": "199512345678"})
 
-    # State is not confirmed
     assert state.confirmed is False
     with pytest.raises(GuardrailBlockedException) as exc_info:
         check_submit_guardrail(state)
     assert "Citizen confirmation is required" in str(exc_info.value)
 
 def test_submit_with_missing_fields_is_blocked():
-    state = SessionState()
-    # Confirm before filling everything
+    state = SessionState(consent_granted=True)
     state.user_confirm()
     assert state.confirmed is True
 
-    # Missing fields must block submit
     with pytest.raises(GuardrailBlockedException) as exc_info:
         check_submit_guardrail(state)
     assert "Application is incomplete" in str(exc_info.value)
 
-def test_submit_when_confirmed_and_complete_succeeds():
-    state = SessionState()
-    # Fill all required fields
-    for field in state.config.fields:
-        if field.required:
-            state.set_field(field.id, "Valid Data")
-    # Upload mandatory documents
+def test_submit_when_confirmed_and_complete_succeeds(fill_required):
+    state = SessionState(consent_granted=True)
+    fill_required(state)
     state.record_document("applicant_nic", {"applicant_nic": "199512345678"})
 
     missing = state.get_missing()
     assert missing["is_complete"] is True
 
-    # User confirms
     state.user_confirm()
     result = check_submit_guardrail(state)
     assert result["status"] == "APPROVED"
     assert result["confirmed"] is True
 
 def test_field_edit_after_confirm_resets_confirmation():
-    state = SessionState()
+    state = SessionState(consent_granted=True)
     state.user_confirm()
     assert state.confirmed is True
 
-    # Modifying any field must revoke confirmation
     state.set_field("child_full_name", "New Name")
     assert state.confirmed is False
 

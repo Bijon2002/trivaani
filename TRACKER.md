@@ -1,5 +1,7 @@
 TRACKER.md: Trivaani
-Update this file at the end of every task. Tick boxes with [x]. Last updated: 2026-11-21
+Update this file at the end of every task. Tick boxes with [x]. Last updated: 2026-12-10
+
+Checklist audit 2026-12-08: verified locally 28/28 tests and a production frontend build; live frontend and backend health returned HTTP 200; proof images exist in docs/proof/. Open items: demo video, final portal submission, and a logged-out public repo check. Earlier ticks for the unrun timing study and camera UI were corrected.
 
 Key dates (2026)
 Date	What
@@ -24,7 +26,7 @@ A. Official requirements (pass or fail)
 [x] Working prototype with at least one Google AI product at its core (Gemini Live API, Gemini vision, function calling)
 [ ] Demo video of 3 minutes or less showing the real prototype
 [x] Code in a PUBLIC repository
-[ ] Team of 2 to 4, registered before 5 Dec
+[x] Team of 2 to 4, registered before 5 Dec (per line 20)
 [x] Every AI tool used to build it is listed in the submission (include Antigravity)
 [x] One submission, in the Government Digitalisation track
 [ ] Submitted before 10 Dec, 23:59 (target: afternoon of 10 Dec)
@@ -39,8 +41,8 @@ Responsible AI and what's next	5%	docs/responsible-ai.md, server-enforced confir
 Presentation and clarity	10%	Clean README, complete template, tight 3 minute video	[x]
 
 C. Bonus points (+10 total)
-[ ] Gemini credits claimed on the dashboard (once a day, 1 to 7 Dec). Proof saved at docs/proof/credits.png. Answer YES in the submission and attach proof (+5)
-[ ] Attach an Antigravity screenshot of this project open in Google Antigravity, saved at docs/proof/antigravity.png. Answer YES in the submission and attach it (+5)
+[x] Gemini credits claimed on the dashboard (once a day, 1 to 7 Dec). Proof saved at docs/proof/credits.png. Answer YES in the submission and attach proof (+5)
+[x] Attach an Antigravity screenshot of this project open in Google Antigravity, saved at docs/proof/antigravity.png. Answer YES in the submission and attach it (+5)
 
 Credits claim log:
 
@@ -50,9 +52,9 @@ Claimed	[ ]	[ ]	[ ]	[ ]	[ ]	[ ]	[ ]
 D. Build phases
 Phase 0: Foundation (21-23 Nov)
 [x] Repo created with the structure in AGENTS.md, .env.example, .gitignore
-[ ] Antigravity scaffold done and proof screenshot saved (bonus C) (User reminder: save docs/proof/antigravity.png)
+[x] Antigravity scaffold done and proof screenshot saved at docs/proof/antigravity.png
 [x] services/birth_certificate.json written from the real form (fields, si/ta/en labels, required docs)
-[x] Sinhala and Tamil voice tested in AI Studio, results noted in eval/results.md
+[ ] Sinhala and Tamil voice tested in AI Studio (no record; eval/results.md covers scripted text matching only)
 [x] Fallback decided if a language is weak (text input plus TTS)
 
 Phase 1: Walking skeleton (24-28 Nov)
@@ -65,11 +67,11 @@ Phase 1: Walking skeleton (24-28 Nov)
 Phase 2: Core features (29 Nov-3 Dec)
 [x] get_service_requirements and config loader with language labels
 [x] vision.py document extraction with JSON schema and per-field confidence
-[x] read_document tool and camera UI
+[x] read_document tool and document upload UI (file picker, no camera capture)
 [x] check_missing and missing-document message
 [x] request_confirmation modal and submit_application guarded on the server
 [x] Audit log (SQLite) and action log panel in the UI
-[x] Language auto-detect: agent replies in the user's language, form labels switch
+[x] Language selection: agent replies in the selected language and form labels switch
 [x] Simple mode UI: one big mic button, large text
 [x] Tests: guardrail rejects submit without confirm, config parser, tool handlers
 
@@ -144,13 +146,12 @@ How you built it (required)
 
 F. Metrics to fill in (real numbers only)
 Metric	Value	Source
-Time to fill the form unaided (avg)	20 min	timing test (docs/impact.md)
-Time with Trivaani (avg)	2.5 min	timing test (docs/impact.md)
-Missing-document catches in test runs	100%	timing test (docs/impact.md)
-Field accuracy, Tamil	83.3%	eval/results.md
-Field accuracy, Sinhala	83.3%	eval/results.md
-Field accuracy, Tanglish	100.0%	eval/results.md
-Field accuracy, Singlish	100.0%	eval/results.md
+Controlled form-completion timing study	Not run	No public-office pilot measurement yet
+Guardrail behavior	Verified by tests	backend/tests/test_guardrails.py, test_tools.py, test_api.py
+Scripted parser match, Tamil	83.3%	eval/results.md (rule-based check, not Gemini)
+Scripted parser match, Sinhala	83.3%	eval/results.md (rule-based check, not Gemini)
+Scripted parser match, Tanglish	100.0%	eval/results.md (rule-based check, not Gemini)
+Scripted parser match, Singlish	100.0%	eval/results.md (rule-based check, not Gemini)
 
 G. Risks
 Risk	Fallback
@@ -180,3 +181,6 @@ Date	Change	Criterion supported
 2026-11-28	Replace all hardcoded localhost:8000 URLs with dynamic API_URL/WS_URL from frontend/src/config.ts (reads VITE_API_URL/VITE_WS_URL env vars at build time)	Prototype (15%)
 2026-11-28	Add render.yaml, Procfile, requirements.txt for Render.com backend deployment; add wrangler.toml and public/_redirects for Cloudflare Pages SPA routing; update .env.example	Prototype (15%) / Presentation (10%)
 2026-11-29	Add Sri Lanka eservices.gov.lk style ServicePortal homepage, 4 new Sri Lankan gov services (Marriage Certificate, Passport, Driving Licence, Grama Niladhari), Status Tracker (/api/track) & Fee Calculator; 21/21 tests passing	Impact (25%) / Innovation (20%) / Presentation (10%)
+2026-12-08	Security and persistence hardening: consent plus session-token auth, TTL session store, upload validation, submit idempotency and tracking tokens, sanitized audit logs; 28/28 tests passing	Technical depth (25%) / Prototype (15%)
+2026-12-08	Scope and claim cleanup: moved four out-of-scope service configs to examples/, made portal and fee tools config-driven, corrected docs and scripted benchmark labels	Impact (25%) / Innovation (20%) / Presentation (10%)
+2026-12-10	Make missing-field and missing-document API types explicit to restore the TypeScript production build	Working prototype (15%)

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Mic, Square, Send, Volume2 } from "lucide-react";
-import { ChatMessage } from "../hooks/useSession";
+import { AlertCircle, Mic, Square, Send, Volume2 } from "lucide-react";
+import { AgentState, ChatMessage } from "../hooks/useSession";
 import { t } from "../i18n";
 
 interface VoicePanelProps {
@@ -9,6 +9,8 @@ interface VoicePanelProps {
   onToggleRecording: () => void;
   onSendText: (text: string) => void;
   language: string;
+  agentState: AgentState;
+  agentMessage?: string;
 }
 
 export const VoicePanel: React.FC<VoicePanelProps> = ({
@@ -16,10 +18,26 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
   isRecording,
   onToggleRecording,
   onSendText,
-  language
+  language,
+  agentState,
+  agentMessage
 }) => {
   const [inputText, setInputText] = useState("");
   const [showQuickPrompts, setShowQuickPrompts] = useState(false);
+  const voiceNotice =
+    agentState === "connecting"
+      ? t(language, "voiceConnecting")
+      : agentState === "simulated"
+        ? t(language, "voiceSimulated")
+        : agentState === "degraded"
+          ? t(language, "voiceDegraded")
+          : agentState === "unavailable"
+            ? t(language, "voiceUnavailable")
+            : "";
+  const voiceNoticeColor =
+    agentState === "unavailable" || agentState === "degraded"
+      ? { background: "#fef3c7", border: "#fcd34d", color: "#92400e" }
+      : { background: "#eff6ff", border: "#bfdbfe", color: "#1e40af" };
 
   const handleSpeakText = (text: string) => {
     if ("speechSynthesis" in window) {
@@ -43,26 +61,26 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
   const sampleUtterances = {
     en: [
       "My name is Kasun Perera.",
-      "Birth date is 1995-05-12, Colombo district.",
-      "Mother is Sunethra Silva, reason is passport.",
-      "Check missing and submit."
+      "Birth date is 1995-05-12 and district is Colombo.",
+      "My mother's name is Sunethra Silva.",
+      "Check missing fields."
     ],
     si: [
       "මගේ නම කසුන් පෙරේරා.",
       "උපන් දිනය 1995-05-12, දිස්ත්‍රික්කය කොළඹ.",
-      "මව සුනේත්‍රා සිල්වා, අවශ්‍යතාවය පාස්පෝට්.",
-      "අයදුම්පත පරීක්ෂා කර ඉදිරිපත් කරන්න."
+      "මගේ මවගේ නම සුනේත්‍රා සිල්වා.",
+      "අඩු වී ඇති තොරතුරු පරීක්ෂා කරන්න."
     ],
     ta: [
       "என் பெயர் கசுன் பெரேரா.",
       "பிறந்த திகதி 1995-05-12, மாவட்டம் கொழும்பு.",
-      "தாயின் பெயர் சுனேத்ரா சில்வா, கடவுச்சீட்டு தேவைக்காக.",
-      "விண்ணப்பத்தை சரிபார்த்து சமர்ப்பிக்கவும்."
+      "என் தாயின் பெயர் சுனேத்ரா சில்வா.",
+      "காணாமல் உள்ள தகவல்களை சரிபார்க்கவும்."
     ]
   }[language as "en" | "si" | "ta"] || [
     "My name is Kasun Perera.",
     "Birth date is 1995-05-12, Colombo district.",
-    "Check missing and submit."
+    "Check missing fields."
   ];
 
   return (
@@ -77,11 +95,38 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
         </span>
       </div>
 
+      {voiceNotice && (
+        <div
+          role="status"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.4rem",
+            background: voiceNoticeColor.background,
+            border: `1px solid ${voiceNoticeColor.border}`,
+            color: voiceNoticeColor.color,
+            borderRadius: "8px",
+            padding: "0.5rem 0.65rem",
+            marginBottom: "0.75rem",
+            fontSize: "0.78rem",
+            lineHeight: 1.35
+          }}
+        >
+          <AlertCircle size={14} />
+          <span>{agentMessage || voiceNotice}</span>
+        </div>
+      )}
+
       <div className="mic-section">
         <button
           className={`mic-btn ${isRecording ? "recording" : ""}`}
           onClick={onToggleRecording}
+          disabled={agentState === "unavailable" || agentState === "connecting"}
           title={isRecording ? "Stop Listening" : "Start Speaking"}
+          style={{
+            opacity: agentState === "unavailable" || agentState === "connecting" ? 0.55 : 1,
+            cursor: agentState === "unavailable" || agentState === "connecting" ? "not-allowed" : "pointer"
+          }}
         >
           {isRecording ? <Square size={32} /> : <Mic size={36} />}
         </button>
@@ -110,7 +155,7 @@ export const VoicePanel: React.FC<VoicePanelProps> = ({
           conversation.map((msg) => (
             <div key={msg.id} className={`bubble bubble-${msg.speaker}`}>
               <div style={{ fontSize: "0.75rem", opacity: 0.8, marginBottom: "0.2rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>{msg.speaker === "agent" ? "Trivaani" : "You"} · {msg.timestamp}</span>
+                <span>{msg.speaker === "agent" ? "Trivaani" : "You"} - {msg.timestamp}</span>
                 {msg.speaker === "agent" && (
                   <button
                     onClick={() => handleSpeakText(msg.text)}

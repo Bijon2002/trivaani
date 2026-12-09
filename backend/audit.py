@@ -1,29 +1,81 @@
-"""
-Audit logger: writes to MongoDB Atlas when available, falls back to SQLite.
-This keeps tests working without a live MongoDB connection.
-"""
-import aiosqlite
+from __future__ import annotations
+
 import json
 import os
 import time
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+
+import aiosqlite
+
 from backend.guardrails import redact_sensitive_text
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent / "audit.db"
+
+SENSITIVE_KEYS = {
+    "value",
+    "values",
+    "form_data",
+    "current_data",
+    "extracted_fields",
+    "submission_snapshot",
+    "confirmation_summary",
+    "summary",
+    "applicant_nic",
+    "nic",
+    "phone",
+    "address",
+    "email",
+    "date_of_birth",
+    "full_name",
+    "filename",
+}
+SENSITIVE_FRAGMENTS = ("nic", "phone", "address", "birth", "email")
+
+
+def _sanitize_value(value: Any) -> Any:
+    if isinstance(value, dict):
+        return sanitize_payload(value)
+    if isinstance(value, list):
+        return [_sanitize_value(item) for item in value[:20]]
+    if isinstance(value, str):
+        return redact_sensitive_text(value)
+    return value
+
+
+def sanitize_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
+    if not isinstance(payload, dict):
+        return {"redacted": True}
+    cleaned: Dict[str, Any] = {}
+    for key, value in payload.items():
+        key_text = str(key)
+        key_lower = key_text.lower()
+        if key_lower in SENSITIVE_KEYS or any(
+            fragment in key_lower for fragment in SENSITIVE_FRAGMENTS
+        ):
+            if isinstance(value, (dict, list)):
+                cleaned[key_text] = {
+                    "redacted": True,
+                    "item_count": len(value),
+                }
+            else:
+                cleaned[key_text] = "[redacted]"
+            continue
+        cleaned[key_text] = _sanitize_value(value)
+    return cleaned
 
 
 class AuditLogger:
     def __init__(self, db_path: Optional[Path] = None):
         self.db_path = db_path or Path(os.getenv("DATABASE_PATH", str(DEFAULT_DB_PATH)))
+        self._sqlite_ready = False
+        self._mongo_indexed = False
 
-    # ------------------------------------------------------------------
-    # MongoDB helpers
-    # ------------------------------------------------------------------
     def _get_collection(self):
-        """Return MongoDB audit_events collection or None."""
         try:
             from backend.db import get_mongo_db
+
             db = get_mongo_db()
             if db is not None:
                 return db["audit_events"]
@@ -31,13 +83,23 @@ class AuditLogger:
             pass
         return None
 
-    # ------------------------------------------------------------------
-    # SQLite helpers (fallback / tests)
-    # ------------------------------------------------------------------
+    async def _ensure_mongo_index(self, collection: Any) -> None:
+        if self._mongo_indexed:
+            return
+        try:
+            await collection.create_index([("session_id", 1), ("timestamp", 1)])
+            await collection.create_index("expires_at", expireAfterSeconds=0)
+            self._mongo_indexed = True
+        except Exception:
+            self._mongo_indexed = False
+
     async def _sqlite_init(self) -> None:
+        if self._sqlite_ready:
+            return
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         async with aiosqlite.connect(self.db_path) as db:
-            await db.execute("""
+            await db.execute(
+                """
                 CREATE TABLE IF NOT EXISTS audit_events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     timestamp REAL NOT NULL,
@@ -46,12 +108,14 @@ class AuditLogger:
                     actor TEXT NOT NULL,
                     payload TEXT NOT NULL
                 )
-            """)
+                """
+            )
+            await db.execute(
+                "CREATE INDEX IF NOT EXISTS idx_audit_session ON audit_events(session_id, id)"
+            )
             await db.commit()
+        self._sqlite_ready = True
 
-    # ------------------------------------------------------------------
-    # Public API
-    # ------------------------------------------------------------------
     async def log_event(
         self,
         session_id: str,
@@ -59,31 +123,40 @@ class AuditLogger:
         actor: str,
         payload: Dict[str, Any],
     ) -> str:
-        payload_str = json.dumps(payload, ensure_ascii=False)
+        cleaned_payload = sanitize_payload(payload or {})
+        payload_str = json.dumps(
+            cleaned_payload, ensure_ascii=False, separators=(",", ":"), default=str
+        )
         redacted_payload = redact_sensitive_text(payload_str)
         now = time.time()
+        retention_days = max(1, int(os.getenv("AUDIT_RETENTION_DAYS", "30")))
+        expires_at = datetime.fromtimestamp(
+            now + retention_days * 86_400, tz=timezone.utc
+        )
         doc = {
             "timestamp": now,
+            "expires_at": expires_at,
             "session_id": session_id,
             "event_type": event_type,
             "actor": actor,
             "payload": json.loads(redacted_payload),
         }
 
-        col = self._get_collection()
-        if col is not None:
+        collection = self._get_collection()
+        if collection is not None:
             try:
-                result = await col.insert_one(doc)
+                await self._ensure_mongo_index(collection)
+                result = await collection.insert_one(doc)
                 return str(result.inserted_id)
-            except Exception as e:
-                print(f"MongoDB log_event error (falling back to SQLite): {e}")
+            except Exception as exc:
+                print(f"MongoDB log_event error (falling back to SQLite): {exc}")
                 try:
                     from backend.db import mark_mongo_unavailable
+
                     mark_mongo_unavailable()
                 except Exception:
                     pass
 
-        # SQLite fallback
         await self._sqlite_init()
         async with aiosqlite.connect(self.db_path) as db:
             cursor = await db.execute(
@@ -94,24 +167,25 @@ class AuditLogger:
             return str(cursor.lastrowid or 0)
 
     async def get_session_events(self, session_id: str) -> List[Dict[str, Any]]:
-        col = self._get_collection()
-        if col is not None:
+        collection = self._get_collection()
+        if collection is not None:
             try:
-                cursor = col.find({"session_id": session_id}).sort("timestamp", 1)
+                cursor = collection.find({"session_id": session_id}).sort("timestamp", 1)
                 events = []
                 async for doc in cursor:
                     doc["id"] = str(doc.pop("_id"))
+                    doc.pop("expires_at", None)
                     events.append(doc)
                 return events
-            except Exception as e:
-                print(f"MongoDB get_session_events error (falling back): {e}")
+            except Exception as exc:
+                print(f"MongoDB get_session_events error (falling back): {exc}")
                 try:
                     from backend.db import mark_mongo_unavailable
+
                     mark_mongo_unavailable()
                 except Exception:
                     pass
 
-        # SQLite fallback
         await self._sqlite_init()
         async with aiosqlite.connect(self.db_path) as db:
             db.row_factory = aiosqlite.Row
@@ -132,6 +206,26 @@ class AuditLogger:
                 }
                 for row in rows
             ]
+
+    async def purge_expired(self) -> int:
+        retention_days = max(1, int(os.getenv("AUDIT_RETENTION_DAYS", "30")))
+        cutoff = time.time() - retention_days * 86_400
+        removed = 0
+        collection = self._get_collection()
+        if collection is not None:
+            try:
+                result = await collection.delete_many({"timestamp": {"$lt": cutoff}})
+                removed += int(getattr(result, "deleted_count", 0) or 0)
+            except Exception:
+                pass
+        await self._sqlite_init()
+        async with aiosqlite.connect(self.db_path) as db:
+            cursor = await db.execute(
+                "DELETE FROM audit_events WHERE timestamp < ?", (cutoff,)
+            )
+            removed += int(cursor.rowcount or 0)
+            await db.commit()
+        return removed
 
 
 audit_logger = AuditLogger()

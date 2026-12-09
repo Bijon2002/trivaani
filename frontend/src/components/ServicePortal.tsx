@@ -1,29 +1,24 @@
 import React, { useState } from "react";
-import { FileText, Heart, Globe, Car, Home, ChevronRight, Search, Bell, Shield, Clock, Phone, ExternalLink } from "lucide-react";
+import { FileText, ChevronRight, Search, Bell, Shield, Clock, ExternalLink } from "lucide-react";
 import { t } from "../i18n";
 
 interface ServicePortalProps {
   language: string;
+  services: Array<{
+    service_id: string;
+    title?: Record<string, string>;
+    department?: Record<string, string>;
+    description?: Record<string, string>;
+    category?: string;
+    color?: string;
+    badge?: string;
+    is_illustrative?: boolean;
+    statutory_fee?: string;
+    processing_time?: string;
+    fee_amount?: number;
+  }>;
   onSelectService: (serviceId: string) => void;
 }
-
-const SERVICE_META: Record<string, { fee: string; time: string; color: string; badge?: string }> = {
-  birth_certificate:          { fee: "LKR 100", time: "1 Working Day",   color: "#003366", badge: "Popular" },
-  marriage_certificate:       { fee: "LKR 100", time: "1 Working Day",   color: "#8D153A" },
-  passport_application:       { fee: "From LKR 3,500", time: "3-5 Days", color: "#1a6b2a", badge: "New" },
-  driving_licence:            { fee: "LKR 1,470", time: "5 Working Days", color: "#b45309" },
-  grama_niladhari_certificate:{ fee: "LKR 50",  time: "Same Day",        color: "#6b21a8", badge: "Quick" },
-  illustrative_water_connection: { fee: "Varies", time: "Varies",        color: "#0e7490" },
-};
-
-const SERVICE_ICONS: Record<string, React.ReactNode> = {
-  birth_certificate:           <FileText size={28} />,
-  marriage_certificate:        <Heart size={28} />,
-  passport_application:        <Globe size={28} />,
-  driving_licence:             <Car size={28} />,
-  grama_niladhari_certificate: <Home size={28} />,
-  illustrative_water_connection: <Shield size={28} />,
-};
 
 const QUICK_LINKS = [
   { label: { en: "eServices Portal", si: "ඊ-සේවා", ta: "ஈ-சேவைகள்" }, url: "https://eservices.gov.lk" },
@@ -32,32 +27,43 @@ const QUICK_LINKS = [
   { label: { en: "Motor Traffic", si: "යන්ත්‍ර රථ ගම.", ta: "மோட்டார் போக்." }, url: "https://www.motortraffic.gov.lk" },
 ];
 
-export const ServicePortal: React.FC<ServicePortalProps> = ({ language, onSelectService }) => {
+export const ServicePortal: React.FC<ServicePortalProps> = ({ language, services, onSelectService }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   const categories = [
     { id: "all",      label: { en: "All Services", si: "සියලු සේවා", ta: "அனைத்து சேவைகள்" } },
     { id: "records",  label: { en: "Records & Certificates", si: "වාර්තා සහ සහතික", ta: "பதிவுகள் மற்றும் சான்றிதழ்கள்" } },
-    { id: "travel",   label: { en: "Travel & Identity", si: "ගමන හා හැඳුනුම", ta: "பயண அடையாளம்" } },
     { id: "community",label: { en: "Community Services", si: "ප්‍රජා සේවා", ta: "சமுதாய சேவைகள்" } },
   ];
 
-  const CATEGORY_MAP: Record<string, string[]> = {
-    records:   ["birth_certificate", "marriage_certificate"],
-    travel:    ["passport_application", "driving_licence"],
-    community: ["grama_niladhari_certificate", "illustrative_water_connection"],
-  };
+  const visibleServices = services.filter((service) => {
+    const query = searchQuery.trim().toLowerCase();
+    const searchable = [
+      service.service_id,
+      service.title?.en,
+      service.title?.si,
+      service.title?.ta,
+      service.department?.en,
+      service.department?.si,
+      service.department?.ta
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    const matchSearch = !query || searchable.includes(query);
+    const matchCategory =
+      selectedCategory === "all" || service.category === selectedCategory;
+    return matchSearch && matchCategory;
+  });
 
   return (
     <div className="portal-page">
-      {/* Public Notice Circular Ticker (gov.lk style) */}
       <div className="gov-notice-ticker">
         <span className="gov-ticker-badge">NOTICE</span>
         <span>{t(language, "govTicker")}</span>
       </div>
 
-      {/* Hero Search */}
       <div className="portal-hero">
         <div className="portal-hero-inner">
           <div className="portal-hero-crest">
@@ -73,18 +79,17 @@ export const ServicePortal: React.FC<ServicePortalProps> = ({ language, onSelect
                 placeholder={t(language, "searchServices")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label={t(language, "searchServices")}
               />
             </div>
           </div>
           <div className="portal-stats-row">
             <span><Shield size={14} /> {t(language, "statSecure")}</span>
             <span><Clock size={14} /> {t(language, "statAvailable")}</span>
-            <span><Phone size={14} /> 1919 Helpline</span>
           </div>
         </div>
       </div>
 
-      {/* Category Filter */}
       <div className="portal-categories">
         {categories.map(cat => (
           <button
@@ -97,42 +102,54 @@ export const ServicePortal: React.FC<ServicePortalProps> = ({ language, onSelect
         ))}
       </div>
 
-      {/* Service Cards Grid */}
       <div className="portal-services-grid" id="services">
-        {Object.entries(SERVICE_META)
-          .filter(([id]) => {
-            const matchSearch = !searchQuery || id.replace(/_/g, " ").includes(searchQuery.toLowerCase());
-            const matchCat = selectedCategory === "all" || (CATEGORY_MAP[selectedCategory] || []).includes(id);
-            return matchSearch && matchCat;
-          })
-          .map(([id, meta], idx) => (
-            <button
-              key={id}
-              className={`service-card aos-fade-up aos-delay-${(idx % 6) + 1}`}
-              onClick={() => onSelectService(id)}
-              style={{ "--card-color": meta.color } as React.CSSProperties}
-            >
-              <div className="service-card-header">
-                <div className="service-card-icon" style={{ background: meta.color }}>
-                  {SERVICE_ICONS[id] || <FileText size={28} />}
+        {visibleServices.length === 0 ? (
+          <div className="card" style={{ gridColumn: "1 / -1", textAlign: "center", color: "var(--text-muted)" }}>
+            {services.length === 0 ? "Loading services..." : "No services match this filter."}
+          </div>
+        ) : (
+          visibleServices.map((service, idx) => {
+            const color = service.color || "#003366";
+            const title =
+              service.title?.[language] ||
+              service.title?.en ||
+              t(language, `service_${service.service_id}`) ||
+              service.service_id.replace(/_/g, " ");
+            const fee =
+              service.statutory_fee ||
+              (service.fee_amount ? `LKR ${service.fee_amount}` : "As applicable");
+            const time = service.processing_time || "As applicable";
+            const badge =
+              service.badge || (service.is_illustrative ? "Illustrative" : undefined);
+            const icon =
+              service.category === "community" ? <Shield size={28} /> : <FileText size={28} />;
+            return (
+              <button
+                key={service.service_id}
+                className={`service-card aos-fade-up aos-delay-${(idx % 6) + 1}`}
+                onClick={() => onSelectService(service.service_id)}
+                style={{ "--card-color": color } as React.CSSProperties}
+              >
+                <div className="service-card-header">
+                  <div className="service-card-icon" style={{ background: color }}>
+                    {icon}
+                  </div>
+                  {badge && <span className="service-badge">{badge}</span>}
                 </div>
-                {meta.badge && <span className="service-badge">{meta.badge}</span>}
-              </div>
-              <div className="service-card-title">
-                {t(language, `service_${id}`) || id.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
-              </div>
-              <div className="service-card-meta">
-                <span className="service-fee">{meta.fee}</span>
-                <span className="service-time"><Clock size={12} /> {meta.time}</span>
-              </div>
-              <div className="service-card-action">
-                {t(language, "startService")} <ChevronRight size={15} />
-              </div>
-            </button>
-          ))}
+                <div className="service-card-title">{title}</div>
+                <div className="service-card-meta">
+                  <span className="service-fee">{fee}</span>
+                  <span className="service-time"><Clock size={12} /> {time}</span>
+                </div>
+                <div className="service-card-action">
+                  {t(language, "startService")} <ChevronRight size={15} />
+                </div>
+              </button>
+            );
+          })
+        )}
       </div>
 
-      {/* 3-Step Citizen Guide (gov.lk style) */}
       <section className="portal-how-section aos-fade-up aos-delay-2">
         <h2>{t(language, "howTitle")}</h2>
         <div className="portal-how-grid">
@@ -154,7 +171,6 @@ export const ServicePortal: React.FC<ServicePortalProps> = ({ language, onSelect
         </div>
       </section>
 
-      {/* Quick Links */}
       <div className="portal-quick-links">
         <h3>{t(language, "quickLinks")}</h3>
         <div className="quick-links-row">
@@ -167,7 +183,6 @@ export const ServicePortal: React.FC<ServicePortalProps> = ({ language, onSelect
         </div>
       </div>
 
-      {/* Alert Banner */}
       <div className="portal-notice">
         <Bell size={16} />
         <span>{t(language, "portalNotice")}</span>

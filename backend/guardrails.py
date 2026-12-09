@@ -16,7 +16,11 @@ def check_submit_guardrail(state: SessionState) -> Dict[str, Any]:
     1. state.confirmed == True (citizen explicitly confirmed via UI/consent modal).
     2. Missing mandatory fields and documents are resolved.
     """
-    # 1. Check citizen confirmation
+    # 1. Check consent and confirmation
+    if not state.consent_granted:
+        raise GuardrailBlockedException(
+            "GUARDRAIL_BLOCKED: Submission rejected. Citizen consent is required before using the assistant."
+        )
     if not state.confirmed:
         raise GuardrailBlockedException(
             "GUARDRAIL_BLOCKED: Submission rejected. Citizen confirmation is required before submitting. "
