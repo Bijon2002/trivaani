@@ -113,6 +113,8 @@ export const ServicePortal: React.FC<ServicePortalProps> = ({ language, services
               service.title?.en ||
               t(language, `service_${service.service_id}`) ||
               service.service_id.replace(/_/g, " ");
+            const description = service.description?.[language] || service.description?.en;
+            const department = service.department?.[language] || service.department?.en;
             const time = service.processing_time || "As applicable";
             const badge =
               service.badge || (service.is_illustrative ? "Illustrative" : undefined);
@@ -132,6 +134,8 @@ export const ServicePortal: React.FC<ServicePortalProps> = ({ language, services
                   {badge && <span className="service-badge">{badge}</span>}
                 </div>
                 <div className="service-card-title">{title}</div>
+                {description && <p className="service-card-description">{description}</p>}
+                {department && <div className="service-card-department">{department}</div>}
                 <div className="service-card-meta">
                   <span className="service-time"><Clock size={12} /> {time}</span>
                 </div>

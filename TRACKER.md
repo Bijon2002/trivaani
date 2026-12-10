@@ -190,3 +190,5 @@ Date	Change	Criterion supported
 2026-12-10	Redesign application tracking and confirmation dialogs, add a skippable guided tour, and clarify assistant connection failures	Presentation (10%) / Impact (25%)
 2026-12-10	Add a first-person trilingual homepage introduction that explains Trivaani's demo capabilities and points to service selection	Presentation (10%) / Impact (25%)
 2026-12-10	Make the two scoped service options easier to distinguish with localized descriptions and demo labels	Presentation (10%) / Impact (25%)
+2026-12-10	Enable validated PDF uploads alongside images for required documents and clarify the upload label in all three languages	Working prototype (15%) / Impact (25%)
+2026-12-10	Restore Gemini OCR by running the local backend with network access; enrich the two in-scope service cards with localized descriptions and departments	Working prototype (15%) / Presentation (10%)

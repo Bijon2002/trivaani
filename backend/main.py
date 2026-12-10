@@ -50,7 +50,7 @@ from backend.security import (
 from backend.session_state import SessionState
 from backend.session_store import session_store
 from backend.tools import TOOL_DECLARATIONS, execute_tool
-from backend.vision import extract_document_fields, get_gemini_client, normalize_image
+from backend.vision import extract_document_fields, get_gemini_client, normalize_document
 from backend.voice_bridge import VoiceBridgeSession
 
 
@@ -466,7 +466,7 @@ async def upload_document(
     if len(content) > max_bytes:
         raise HTTPException(status_code=413, detail="Uploaded file is too large.")
     try:
-        normalized_bytes, mime_type = normalize_image(
+        normalized_bytes, mime_type = normalize_document(
             content,
             file.content_type,
             max_bytes=max_bytes,

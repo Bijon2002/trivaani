@@ -65,6 +65,28 @@ def normalize_image(
         raise ValueError("Invalid or unreadable image file.") from exc
 
 
+def normalize_document(
+    document_bytes: bytes,
+    content_type: Optional[str],
+    max_bytes: Optional[int] = None,
+    max_dimension: Optional[int] = None,
+) -> Tuple[bytes, str]:
+    """Validate supported uploads and normalize images while preserving PDFs."""
+    limit = max_bytes if max_bytes is not None else get_max_upload_bytes()
+    mime_type = (content_type or "").split(";")[0].strip().lower()
+    if mime_type == "application/pdf":
+        if not document_bytes:
+            raise ValueError("Uploaded PDF is empty.")
+        if len(document_bytes) > limit:
+            raise ValueError("Uploaded file is too large.")
+        if not document_bytes.startswith(b"%PDF-"):
+            raise ValueError("Invalid or unreadable PDF file.")
+        return document_bytes, "application/pdf"
+    if mime_type not in ALLOWED_IMAGE_TYPES:
+        raise ValueError("Unsupported file type. Use JPEG, PNG, WEBP, or PDF.")
+    return normalize_image(document_bytes, mime_type, limit, max_dimension)
+
+
 def _clean_extraction(
     data: Dict[str, Any], doc_type: str, target_fields: List[str]
 ) -> Dict[str, Any]:

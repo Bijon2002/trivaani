@@ -170,7 +170,7 @@ export const DocumentScanner: React.FC<DocumentScannerProps> = ({
             type="file"
             ref={fileInputRef}
             style={{ display: "none" }}
-            accept="image/*"
+            accept="image/*,.pdf,application/pdf"
             onChange={handleFileChange}
           />
 
